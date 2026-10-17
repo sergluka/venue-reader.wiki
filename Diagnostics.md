@@ -2,14 +2,13 @@
 
 [Home](Home.md)
 
-Six FIX rules are implemented. All are enabled by default:
+Five FIX rules are implemented. All are enabled by default:
 
 | Rule | Default severity | Diagnostic code(s) | Condition |
 | --- | --- | --- | --- |
-| `beginString` | `warning` | `beginString` | Recognized fields without `BeginString(8)`. |
 | `unknownVersion` | `warning` | `unknownVersion` | Unsupported transport, missing or unregistered application identity, invalid or repeated selectors, selectors inside a repeating group or with unresolved structural ownership, or prohibited application selectors on administrative messages. |
 | `dictionaryVersion` | `warning` | `dictionaryVersion` | The selected dictionary is incompatible with the resolved message version. Reported once per mismatching version in a document. |
-| `integrity` | `error` | `bodyLength`, `checkSum` | Missing or incorrect `BodyLength(9)` or `CheckSum(10)`. |
+| `integrity` | `error` | `beginString`, `bodyLength`, `checkSum` | Missing `BeginString(8)`, `BodyLength(9)`, or `CheckSum(10)`; incorrect length or checksum. |
 | `unknownMsgType` | `error` | `missingMsgType`, `unknownMsgType` | Missing `MsgType(35)`, or the resolved source does not list it. |
 | `unknownTag` | `info` | `unknownTag` | The line's dictionary does not define a tag. Every occurrence is reported. |
 
@@ -18,20 +17,25 @@ Each `diagnostics.rules.<rule>` accepts a boolean or an object with
 
 ```toml
 # .fix-lsp.toml
-[diagnostics.rules]
-beginString = false
-
 [diagnostics.rules.integrity]
 enabled = true
 severity = "warning"
 ```
 
-**Limit:** Integrity checks require `BeginString(8)` and at least two parsed
-fields. They normalize separators to wire SOH and exclude log prefixes and
-trailing non-field text from the calculation.
+Integrity checks the presence of all three envelope fields on every line
+with parsed fields, including a single field. For example, `55=X` produces
+`beginString`, `bodyLength`, and `checkSum` findings. Empty lines and lines
+without parsed fields produce none.
+
+**Limit:** Value calculations and quick fixes require `BeginString(8)` and at
+least two parsed fields. Calculations normalize separators to wire SOH and
+exclude log prefixes and trailing non-field text. A fragment without
+`BeginString(8)` receives only presence findings; the server does not calculate
+expected values or guess a protocol version.
 A quick fix corrects or inserts both dependent values together, preserves the
-line's separator, and uses a versioned edit. Disabling diagnostics or the
-integrity rule also disables its quick fix.
+line's separator, and uses a versioned edit. It never inserts `BeginString(8)`.
+`diagnostics.rules.integrity` controls all three codes. Disabling diagnostics
+or the integrity rule disables its presence checks, value checks, and quick fix.
 
 ## Unknown fields and messages
 
@@ -63,7 +67,7 @@ can repair both fields together.
 Selecting a dictionary does not decode a fragment without `BeginString(8)`.
 
 **Limit:** This is not full FIX schema validation. There are no rules for
-required fields, tags not allowed in a message or group, enum values,
+other required fields, tags not allowed in a message or group, enum values,
 group-count consistency, or sequence gaps. Ordinary duplicate fields outside
 a group are not reported. The version resolver separately rejects duplicate
 identity selectors.

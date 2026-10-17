@@ -88,11 +88,6 @@ url = "https://www.onixs.biz/fix-dictionary/{version}/tagNum_{tag}.html"
 enabled = true
 
 # Each rule can be disabled or use severity error, warning, info, or hint.
-[diagnostics.rules.beginString]
-# Report parsed fields without BeginString(8).
-enabled = true
-severity = "warning"
-
 [diagnostics.rules.unknownVersion]
 # Report missing, invalid, or unresolved transport/application identity.
 enabled = true
@@ -104,7 +99,7 @@ enabled = true
 severity = "warning"
 
 [diagnostics.rules.integrity]
-# Check and repair BodyLength(9) and CheckSum(10) together.
+# Check envelope presence; check and repair BodyLength(9) and CheckSum(10) values.
 enabled = true
 severity = "error"
 
@@ -173,7 +168,6 @@ See the [configuration guide](Configuration.md#lsp-settings) for client examples
   "diagnostics": {
     "enabled": true,
     "rules": {
-      "beginString": { "enabled": true, "severity": "warning" },
       "unknownVersion": { "enabled": true, "severity": "warning" },
       "dictionaryVersion": { "enabled": true, "severity": "warning" },
       "integrity": { "enabled": true, "severity": "error" },
