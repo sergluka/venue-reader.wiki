@@ -1,0 +1,94 @@
+# Troubleshooting
+
+[Home](Home.md)
+
+## Missing labels or message details
+
+- Tag-name and enum hints are on by default. If they are missing, check
+  whether your editor displays inlay hints and whether your
+  [configuration](Configuration.md) disables `inlayHints.tagNames.enabled`
+  or `inlayHints.enumValues.enabled`.
+- A FIXT application message needs an application identity. Check
+  `ApplVerID(1128)`, the selected dictionary pair, or `defaultApplVerID`.
+  The server does not infer a default from another log line.
+- Check [FIX versions](FIX-Versions.md) for missing, repeated, unsupported,
+  or conflicting identity fields.
+- A custom XML file needs `allowDictionaryPath = true` in personal or global
+  settings. A project file cannot enable this permission.
+- Use `fix.describeOverrides` to inspect the settings and dictionary bindings
+  that actually apply to the document.
+
+## Configuration errors
+
+Use the [configuration guide](Configuration.md#applying-changes-and-troubleshooting)
+to distinguish rejected updates from settings omitted with warnings.
+Missing configured XML files, file-access failures, and configuration-request
+failures are fatal. Configuration batches also have a 500 ms deadline.
+Check file paths, permissions, and client responsiveness before restarting.
+
+For `fix.describeTag`, a pending configuration means retry later. A rejected
+initial configuration requires a valid settings update before retrying.
+See [command errors](LSP-Reference.md#fixdescribetag).
+
+## Large logs
+
+Requests are bounded to keep large logs usable. The default limits are listed
+under [Configuration](Configuration-Reference.md).
+
+- Code lens returns no summaries for documents above `limits.codeLensLines`.
+  For larger logs, use `messageSummary.channels.codeLens = false` and
+  `messageSummary.channels.inlayHints = true` to request summaries by range.
+- Full semantic highlighting covers only the first
+  `limits.semanticTokensFullLines` lines. Range-capable clients can request
+  other portions of the document.
+- The outline reduces detail when its symbol budget is exhausted, then
+  truncates message entries with a marker indicating how many remain.
+- Diagnostics are capped, with a final entry reporting omitted diagnostics.
+  More severe findings take priority; within one severity, findings earlier
+  in line order are kept first.
+
+Features depend on the client's advertised capabilities. In particular, a
+hierarchical outline requires hierarchical document-symbol support; quick
+fixes require versioned document edits. Custom token colors depend on the
+editor's theme configuration.
+
+### Range requests
+
+Above `limits.rangeLines`, inlay hints and range semantic tokens return no data.
+Explicitly requested code actions and `fix.decode` fail instead of returning
+partial results. Automatic code-action requests return no actions. Selection
+expansion still answers every cursor, but returns whole-line ranges only.
+
+## Editor limitations
+
+### Helix
+
+The project has recorded a Helix compatibility limitation: unavailable code
+lens and clipped line-start inlay summaries, while tag and enum hints remained
+usable. Recheck summary display against the installed Helix version; the server
+has no editor-specific workaround. Helix 25.07 also discards the result of a
+`workspace/executeCommand`, so `fix.decode` and `fix.describeTag` have no
+visible output there — an accepted limitation.
+
+### Neovim
+
+TODO: Complete the Neovim compatibility notes.
+
+Summary lenses are display-only. Neovim 0.12.0 and 0.12.6 were recorded as
+warning when native CodeLens run selects a summary, whose command identifier
+is empty. No server command runs. These editor observations are version-specific;
+they are not a guarantee about every current client release.
+
+### VS Code
+
+TODO: Add VS Code compatibility notes.
+
+### All editors
+
+For missing quick fixes, check both client capabilities and the request shape.
+Automatic requests need `context.only` to include `quickfix`; manual requests
+may omit it. See [quick-fix requests](LSP-Reference.md#quick-fix-requests).
+
+Use synthetic messages when reporting a problem. Do not share private logs.
+Debug and trace logs can also contain protocol payloads; see
+[local logging](Security.md#local-logging).

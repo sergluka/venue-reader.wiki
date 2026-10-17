@@ -1,0 +1,2 @@
+# Documentation examples have consistent line endings.
+*.md text eol=lf
