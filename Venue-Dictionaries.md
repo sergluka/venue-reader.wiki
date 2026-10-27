@@ -15,7 +15,7 @@ and this project's license does not relicense externally obtained dictionaries.
 
 Enable `allowDictionaryPath = true` in personal TOML or global LSP settings
 before using file sources; a project file or modeline cannot grant file access.
-Each example below is an independent `.fix-lsp.toml` configuration. Paths are
+Each example below is an independent `.venue-reader.toml` configuration. Paths are
 relative to that file. Adjust them to your locally obtained files. If combining
 examples, keep one top-level `dictionary` selector and unique binding names.
 The server attempts to load every registered file.
@@ -28,7 +28,7 @@ The FIX4.4 order-entry schema covers order entry and drop copy; market data has
 its own schema. A FIX4 `path` supplies both transport and application definitions.
 
 ```toml
-# .fix-lsp.toml
+# .venue-reader.toml
 dictionary = "binance-spot-oe"
 
 [[dictionaries]]
@@ -47,7 +47,7 @@ The FIX5.0 interfaces publish separate transport and application files. Use both
 files from the same session directory and dictionary release.
 
 ```toml
-# .fix-lsp.toml
+# .venue-reader.toml
 dictionary = "coinbase-exchange-oe"
 
 [[dictionaries]]
@@ -69,7 +69,7 @@ Register the matching FIXT1.1/FIX5.0 pair from `order`, `marketdata` or `dropcop
 These API profiles are separate from Coinbase Exchange.
 
 ```toml
-# .fix-lsp.toml
+# .venue-reader.toml
 dictionary = "coinbase-intx-oe"
 
 [[dictionaries]]
@@ -92,7 +92,7 @@ application definitions. Its root does not identify the SP2 application release,
 so the binding needs `applicationVersion`.
 
 ```toml
-# .fix-lsp.toml
+# .venue-reader.toml
 dictionary = "kalshi"
 
 [[dictionaries]]
@@ -114,7 +114,7 @@ The following recipe uses its definitions for the publisher's SP2 application
 profile; it refers to the pinned revision, not every Nadex/CDNA release.
 
 ```toml
-# .fix-lsp.toml
+# .venue-reader.toml
 dictionary = "nadex-cdna"
 
 [[dictionaries]]
@@ -162,7 +162,7 @@ have XML metadata declaring SP2; the Latest file must be QuickFIX XML with
 `version="FIX.Latest"`, not an Orchestra or Unified Repository source.
 
 ```toml
-# .fix-lsp.toml
+# .venue-reader.toml
 dictionary = "application-sp2"
 
 # Application-only FIX5 XML: use bundled FIXT transport.

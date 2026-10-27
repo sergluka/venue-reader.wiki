@@ -8,7 +8,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 WIKI = Path(__file__).resolve().parents[1]
-SERVER = WIKI.parent / "fix-lsp"
+SERVER = WIKI.parent / "venue-reader"
 LINK = re.compile(r'\[[^\]\n]+\]\(([^\s)]+)(?:\s+"[^"\n]*")?\)')
 
 

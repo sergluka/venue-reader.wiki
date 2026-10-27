@@ -26,14 +26,14 @@ Run `cargo deny check` after dependency changes.
 
 ## Check the documentation
 
-Keep the `fix-lsp` and `fix-lsp.wiki` checkouts next to each other. Run these
-commands from `fix-lsp`:
+Keep the `venue-reader` and `venue-reader.wiki` checkouts next to each other. Run these
+commands from `venue-reader`:
 
 ```sh
-cargo test --manifest-path ../fix-lsp.wiki/tests/Cargo.toml --locked
-python3 ../fix-lsp.wiki/tools/check_docs.py
-cargo fmt --manifest-path ../fix-lsp.wiki/tests/Cargo.toml --check
-cargo clippy --manifest-path ../fix-lsp.wiki/tests/Cargo.toml --locked --all-targets -- -D warnings
+cargo test --manifest-path ../venue-reader.wiki/tests/Cargo.toml --locked
+python3 ../venue-reader.wiki/tools/check_docs.py
+cargo fmt --manifest-path ../venue-reader.wiki/tests/Cargo.toml --check
+cargo clippy --manifest-path ../venue-reader.wiki/tests/Cargo.toml --locked --all-targets -- -D warnings
 ```
 
 The Rust tests read the wiki pages and the server README. They check the

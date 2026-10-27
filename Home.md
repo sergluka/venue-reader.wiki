@@ -1,13 +1,13 @@
-# fix-lsp documentation
+# Venue Reader documentation
 
-fix-lsp helps you read FIX logs in an editor. It shows field names, values,
+Venue Reader helps you read FIX logs in an editor. It shows field names, values,
 message details, and repeating groups. All analysis runs locally.
 
-Start with the [project README](../fix-lsp/README.md) for a short introduction
+Start with the [project README](../venue-reader/README.md) for a short introduction
 and build instructions. These pages describe the current implementation.
 The project is evolving; its features and settings may change.
 
-**Local documentation:** Keep `fix-lsp` and `fix-lsp.wiki` in sibling directories.
+**Local documentation:** Keep `venue-reader` and `venue-reader.wiki` in sibling directories.
 GitHub Wiki is not published yet. Links between these checkouts currently work
 in local Markdown viewers; they are not hosted GitHub links.
 
@@ -56,8 +56,8 @@ in local Markdown viewers; they are not hosted GitHub links.
 
 ## License and sources
 
-The project uses the [Apache-2.0 license](../fix-lsp/LICENSE).
-See [NOTICE](../fix-lsp/NOTICE) and
-[third-party licenses](../fix-lsp/THIRD_PARTY_LICENSES.txt) for attribution
+The project uses the [Apache-2.0 license](../venue-reader/LICENSE).
+See [NOTICE](../venue-reader/NOTICE) and
+[third-party licenses](../venue-reader/THIRD_PARTY_LICENSES.txt) for attribution
 and the licenses of bundled data. Public dictionary sources are described in
 [Bundled dictionary sources](Dictionary-Sources.md).

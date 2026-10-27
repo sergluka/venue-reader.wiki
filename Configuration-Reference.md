@@ -14,14 +14,14 @@ For file locations, precedence, allowed scopes and reloads, use the
 
 ### TOML file
 
-Use this format for a personal `fix-lsp/config.toml`. Keep only the settings you want
-to override. A project `.fix-lsp.toml` cannot set all global options shown here.
+Use this format for a personal `venue-reader/config.toml`. Keep only the settings you want
+to override. A project `.venue-reader.toml` cannot set all global options shown here.
 
 TOML has no `null` value. `defaultApplVerID` is unset by default, so omit it.
 To choose a default application release, set it explicitly at the top level.
 
 ```toml
-# ~/.config/fix-lsp/config.toml
+# ~/.config/venue-reader/config.toml
 # Permit external dictionary XML reads. Bundled data needs no permission.
 allowDictionaryPath = false
 # Register custom bindings here; registration does not select a binding.
@@ -29,7 +29,7 @@ dictionaries = []
 # defaultApplVerID is unset; omit it to keep that default.
 
 [overrides]
-# Read matching project .fix-lsp.toml files from the workspace to the document.
+# Read matching project .venue-reader.toml files from the workspace to the document.
 projectConfig = true
 # Read "# fix:" comments in the first or last five content lines.
 modeline = true

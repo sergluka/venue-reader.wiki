@@ -2,7 +2,7 @@
 
 [Home](Home.md)
 
-fix-lsp processes one FIX message per line. It accepts SOH, pipe (`|`), and
+Venue Reader processes one FIX message per line. It accepts SOH, pipe (`|`), and
 caret (`^`) separators, and can skip a log prefix before `BeginString(8)`.
 Blank lines and `#` comments are supported.
 

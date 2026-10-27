@@ -6,7 +6,7 @@
 
 The server works entirely offline. Parsing, dictionary lookup, group
 reconstruction, annotations, and diagnostics run in the local process.
-fix-lsp does not upload FIX logs to external services for decoding and makes
+Venue Reader does not upload FIX logs to external services for decoding and makes
 no outbound network requests.
 
 Hover content and resolved hints can contain a link to the OnixS FIX
@@ -18,7 +18,7 @@ values or the log contents.
 To remove external reference links while keeping hover information, configure:
 
 ```toml
-# ~/.config/fix-lsp/config.toml
+# ~/.config/venue-reader/config.toml
 [documentLink]
 url = ""
 ```

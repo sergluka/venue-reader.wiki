@@ -4,11 +4,11 @@
 
 ## Build and launch
 
-Build from the `fix-lsp` checkout with Rust 1.91 or later:
+Build from the `venue-reader` checkout with Rust 1.91 or later:
 
 ```sh
 cargo build --release
-./target/release/fix-lsp --stdio
+./target/release/venue-reader --stdio
 ```
 
 The binary is a standalone LSP process. An editor or another LSP client starts
@@ -26,9 +26,9 @@ repository does not yet provide installation recipes or an editor extension.
 Once the binary is on `PATH`:
 
 ```sh
-fix-lsp --stdio --log-level debug --log-file /tmp/fix-lsp.log
-fix-lsp --version
-fix-lsp --help
+venue-reader --stdio --log-level debug --log-file /tmp/venue-reader.log
+venue-reader --version
+venue-reader --help
 ```
 
 | Option | Purpose / default |

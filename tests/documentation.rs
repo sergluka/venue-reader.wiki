@@ -1,8 +1,8 @@
 use std::path::Path;
 
-use fix_lsp::config::Config;
-use fix_lsp::overrides::{modeline, parse_client, project};
 use serde_json::Value;
+use venue_reader::config::Config;
+use venue_reader::overrides::{modeline, parse_client, project};
 
 fn wiki_root() -> std::path::PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -20,7 +20,7 @@ fn readme() -> String {
     let path = wiki_root()
         .parent()
         .expect("sibling checkout directory")
-        .join("fix-lsp/README.md");
+        .join("venue-reader/README.md");
     std::fs::read_to_string(&path)
         .unwrap_or_else(|error| panic!("cannot read {}: {error}", path.display()))
 }
@@ -84,12 +84,13 @@ fn documentation_toml_examples_match_current_source_parsers() {
         // location is not, so the example header must stay free to change.
         let header = format!("# {}", project::FILE_NAME);
         let parsed = if example.starts_with(&header) {
-            project::parse(&example, Path::new("/work/.fix-lsp.toml")).expect("project example")
+            project::parse(&example, Path::new("/work/.venue-reader.toml"))
+                .expect("project example")
         } else {
             assert!(example.starts_with("# "), "{example}");
-            fix_lsp::config::user_file::parse(
+            venue_reader::config::user_file::parse(
                 &example,
-                Path::new("/home/test/.config/fix-lsp/config.toml"),
+                Path::new("/home/test/.config/venue-reader/config.toml"),
             )
             .expect("personal defaults example")
         };
@@ -126,8 +127,8 @@ fn wiki_defaults_match_the_complete_server_defaults() {
     assert_eq!(blocks.len(), 1, "one canonical complete-defaults example");
     let example = &blocks[0];
     let documented: Value = serde_json::from_str(example).expect("valid defaults JSON");
-    let mut defaults = fix_lsp::overrides::public_config(&Config::default());
-    for rule in fix_lsp::rules::BUILTINS {
+    let mut defaults = venue_reader::overrides::public_config(&Config::default());
+    for rule in venue_reader::rules::BUILTINS {
         defaults["diagnostics"]["rules"][rule.id()] = serde_json::json!({
             "enabled": true,
             "severity": rule.default_severity(),
@@ -137,18 +138,18 @@ fn wiki_defaults_match_the_complete_server_defaults() {
 
     let blocks = code_blocks(&document, "toml");
     assert_eq!(blocks.len(), 1, "one canonical TOML defaults example");
-    let parsed = fix_lsp::config::user_file::parse(
+    let parsed = venue_reader::config::user_file::parse(
         &blocks[0],
-        Path::new("/home/test/.config/fix-lsp/config.toml"),
+        Path::new("/home/test/.config/venue-reader/config.toml"),
     )
     .expect("valid personal TOML defaults");
     assert!(parsed.layer.warnings.is_empty());
     let resolved =
-        fix_lsp::overrides::merge(&[parsed.layer], fix_lsp::rules::Registry::known_ids())
+        venue_reader::overrides::merge(&[parsed.layer], venue_reader::rules::Registry::known_ids())
             .expect("TOML defaults resolve");
     assert!(resolved.warnings.is_empty());
     assert_eq!(
-        fix_lsp::overrides::public_config(&resolved.config),
+        venue_reader::overrides::public_config(&resolved.config),
         defaults
     );
 }
@@ -178,7 +179,7 @@ fn wiki_registration_examples_cover_each_binding_form() {
         .find(|example| example.contains("name = \"custom-pair\""))
         .expect("binding examples");
     let parsed =
-        project::parse(&example, Path::new("/work/.fix-lsp.toml")).expect("project bindings");
+        project::parse(&example, Path::new("/work/.venue-reader.toml")).expect("project bindings");
     assert!(parsed.layer.warnings.is_empty());
 
     let entries = &parsed.layer.dictionaries;

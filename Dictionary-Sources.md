@@ -24,9 +24,9 @@ QuickFIX/J values already present remain, even where they reflect a later
 extension pack.
 
 Pinned commits, source hashes, projection rules, and regeneration instructions
-are in [Bundled dictionary data](../fix-lsp/xml/README.md). Licensing and attribution are
-preserved in [THIRD_PARTY_LICENSES.txt](../fix-lsp/THIRD_PARTY_LICENSES.txt) and
-[NOTICE](../fix-lsp/NOTICE). Dictionaries are not downloaded at runtime.
+are in [Bundled dictionary data](../venue-reader/xml/README.md). Licensing and attribution are
+preserved in [THIRD_PARTY_LICENSES.txt](../venue-reader/THIRD_PARTY_LICENSES.txt) and
+[NOTICE](../venue-reader/NOTICE). Dictionaries are not downloaded at runtime.
 
 ## Standard status
 
@@ -50,4 +50,4 @@ says nothing where they disagree:
   about values yet.
 
 Examples and how the counts are pinned are in
-[Bundled dictionary data](../fix-lsp/xml/README.md#standard-status--two-witnesses).
+[Bundled dictionary data](../venue-reader/xml/README.md#standard-status--two-witnesses).

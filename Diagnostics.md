@@ -16,7 +16,7 @@ Each `diagnostics.rules.<rule>` accepts a boolean or an object with
 `enabled` and `severity`. For example:
 
 ```toml
-# .fix-lsp.toml
+# .venue-reader.toml
 [diagnostics.rules.integrity]
 enabled = true
 severity = "warning"

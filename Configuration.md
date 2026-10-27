@@ -19,7 +19,7 @@ time. Dictionary declarations accumulate, subject to the
 | 1 (lowest) | Built-in defaults | All documents. |
 | 2 | Personal TOML (user config directory) | Personal defaults for the server user. |
 | 3 | Global LSP `fix` settings | The editor's server session. |
-| 4 | Matching `.fix-lsp.toml` files | Workspace root to document directory; nearer files override ancestors. |
+| 4 | Matching `.venue-reader.toml` files | Workspace root to document directory; nearer files override ancestors. |
 | 5 (highest) | Document modelines | Settings embedded in edge comments. |
 
 The `fix.useDictionary` command changes only the session's dictionary selection.
@@ -63,23 +63,23 @@ Use nested JSON objects. Literal dotted JSON keys such as
 
 ## Personal and project TOML
 
-Personal settings live in `fix-lsp/config.toml` inside the server user's
-configuration directory: `$XDG_CONFIG_HOME/fix-lsp/config.toml`, or
-`~/.config/fix-lsp/config.toml` when that variable is unset, empty, or relative.
+Personal settings live in `venue-reader/config.toml` inside the server user's
+configuration directory: `$XDG_CONFIG_HOME/venue-reader/config.toml`, or
+`~/.config/venue-reader/config.toml` when that variable is unset, empty, or relative.
 
 Start with the [commented TOML defaults](Configuration-Reference.md#toml-file)
 and keep only the settings you want to change.
 
-Put project settings in `.fix-lsp.toml`. Nested directories can have their own
+Put project settings in `.venue-reader.toml`. Nested directories can have their own
 files. For documents under `logs/archive/`, for example,
-`logs/archive/.fix-lsp.toml` can override `logs/.fix-lsp.toml` and the root file.
+`logs/archive/.venue-reader.toml` can override `logs/.venue-reader.toml` and the root file.
 The server merges matching files from the root toward the document. Each file
 overrides only the settings it supplies.
 
 Example configuration:
 
 ```toml
-# .fix-lsp.toml
+# .venue-reader.toml
 files = ["*.fix", "logs/**/*.fix"]
 
 [inlayHints.tagNames]
@@ -101,8 +101,8 @@ files above or below it still apply.
 
 TOML has no format-version field. Unknown server keys reject the file's
 settings. Known editor-owned settings are ignored; duplicate TOML keys are
-invalid. See the [personal schema](../fix-lsp/schema/fix-lsp-user.schema.json) and
-[project schema](../fix-lsp/schema/fix-lsp-project.schema.json).
+invalid. See the [personal schema](../venue-reader/schema/venue-reader-user.schema.json) and
+[project schema](../venue-reader/schema/venue-reader-project.schema.json).
 
 ## Modelines
 
@@ -171,7 +171,7 @@ Other valid settings in the update apply, and lower-priority values remain
 available for the omitted settings.
 
 Unknown global JSON keys do not reject the update as unknown TOML keys do.
-Use the [global schema](../fix-lsp/schema/fix-lsp.schema.json) to find misspellings.
+Use the [global schema](../venue-reader/schema/venue-reader.schema.json) to find misspellings.
 
 Missing optional configuration files are normal. A missing configured XML
 file, a permission error, another configuration I/O failure, or a failed LSP

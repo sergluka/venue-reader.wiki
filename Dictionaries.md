@@ -76,7 +76,7 @@ There is no `dictionaries[].version` option. Direct loading of FIX
 Orchestra XML is not supported; Orchestra is used to build bundled metadata.
 
 A working synthetic example is
-[included](../fix-lsp/xml/custom/synthetic/oe-fix44.xml).
+[included](../venue-reader/xml/custom/synthetic/oe-fix44.xml).
 
 ## Registering and selecting dictionaries
 
@@ -161,7 +161,7 @@ bundled sources are available without it.
 To keep multiple dictionaries available and select one per project:
 
 ```toml
-# .fix-lsp.toml
+# .venue-reader.toml
 dictionary = "custom44"
 
 [[dictionaries]]

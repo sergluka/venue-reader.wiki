@@ -1,12 +1,12 @@
 [package]
-name = "fix-lsp-documentation-tests"
+name = "venue-reader-documentation-tests"
 version = "0.0.0"
 edition = "2021"
 rust-version = "1.91"
 publish = false
 
 [dev-dependencies]
-fix-lsp = { path = "../../fix-lsp" }
+venue-reader = { path = "../../venue-reader" }
 serde_json = "1"
 
 [[test]]
