@@ -50,9 +50,17 @@ def links(path):
         for match in LINK.finditer(line):
             raw = match.group(1).strip("<>")
             parsed = urlsplit(raw)
-            if parsed.scheme or parsed.netloc:
+            wiki_prefix = "/sergluka/venue-reader/wiki/"
+            if (
+                parsed.scheme == "https"
+                and parsed.netloc == "github.com"
+                and parsed.path.startswith(wiki_prefix)
+            ):
+                target = WIKI / (unquote(parsed.path[len(wiki_prefix):]) + ".md")
+            elif parsed.scheme or parsed.netloc:
                 continue
-            target = (path.parent / unquote(parsed.path)).resolve() if parsed.path else path
+            else:
+                target = (path.parent / unquote(parsed.path)).resolve() if parsed.path else path
             yield target, unquote(parsed.fragment), raw
 
 

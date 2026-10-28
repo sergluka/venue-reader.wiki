@@ -2,6 +2,15 @@
 
 [Home](Home.md)
 
+## Report a vulnerability
+
+Follow the repository's [security policy](../venue-reader/SECURITY.md) for
+supported versions and private reporting. GitHub's private reporting form is
+unavailable during private release preparation; the policy describes how to
+request a private channel without publishing vulnerability details.
+Use synthetic data in reports, including private reports. Do not send real FIX
+logs, private dictionaries, credentials or unrestricted debug/trace output.
+
 ## Offline analysis and reference links
 
 The server works entirely offline. Parsing, dictionary lookup, group

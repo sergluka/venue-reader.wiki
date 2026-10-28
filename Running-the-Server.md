@@ -2,6 +2,43 @@
 
 [Home](Home.md)
 
+## Installation
+
+The server README lists installer commands for the latest stable release and
+platform baselines under **Build and launch**. The download URLs use
+`releases/latest/download/`; replace `latest/download` with `download/v<version>`
+to select a specific release. Until the first public release,
+install from source. The release shell installer supports Linux/macOS; the
+PowerShell installer supports Windows. Both install a prebuilt executable
+without requiring Rust or Cargo. Cargo source installation stays optional.
+
+The default installation directory is `~/.local/bin`, including the user's home
+directory on Windows. The installers update shell configuration or the user PATH;
+open a new terminal afterward. No administrator privileges are needed.
+
+The installers use standard cargo-dist behavior: shell checks archive SHA-256
+only when `sha256sum` is available, and PowerShell does not check archive hashes.
+For explicit verification, follow the README's
+[manual archive instructions](../venue-reader/README.md#manual-archive-installation)
+before extracting the downloaded archive.
+
+For a custom directory without profile or PATH changes, set
+`VENUE_READER_UNMANAGED_INSTALL` before running the installer:
+
+```sh
+export VENUE_READER_UNMANAGED_INSTALL="$PWD/venue-reader-bin"
+sh ./venue-reader-installer.sh
+```
+
+```powershell
+$env:VENUE_READER_UNMANAGED_INSTALL = Join-Path $PWD 'venue-reader-bin'
+powershell -NoProfile -ExecutionPolicy Bypass -File .\venue-reader-installer.ps1
+```
+
+Configure the LSP client with that executable's full path, or add the directory
+to PATH yourself. To keep the default directory but skip automatic PATH changes,
+set `VENUE_READER_NO_MODIFY_PATH=1` instead.
+
 ## Build and launch
 
 Build from the `venue-reader` checkout with Rust 1.91 or later:
