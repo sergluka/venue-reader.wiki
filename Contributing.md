@@ -162,6 +162,22 @@ variable still use Cargo's binary. CI requires the override before artifact smok
 These are archive gates. Native macOS/Windows execution still needs hosted CI;
 generated-installer and published-registry acceptance remain separate release gates.
 
+`verify-installers.yml` downloads the current target archive and generated
+installer scripts from workflow artifacts. Each native shell runs its stock
+installer against local `file://` archives and installs into the runner's temporary
+directory without profile/PATH changes. A shared step runs the same stdio smoke
+against the installed executable. Its four native runners come from the dist
+plan; Windows uses Windows PowerShell. Local file checks do not prove real GitHub
+download URLs or private-release authentication.
+
+The installer check uses the custom publish-job phase, which runs after global
+artifacts and the host gate. With `github-release = "announce"`, the GitHub Release
+is created only after successful installer checks. `publish-prereleases = true`
+keeps those checks active for RC tags. These are read-only validation jobs;
+registry upload remains a separate final-stage gate. Ordinary PR archive checks
+stay in verify-archives.yml. Native macOS/Windows installer execution still needs
+hosted CI; local Linux results do not complete platform acceptance.
+
 ### Installer artifacts
 
 `dist-workspace.toml` enables `shell` and `powershell` installers. After the native
