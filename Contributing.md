@@ -88,9 +88,7 @@ dist build --artifacts=local --target x86_64-unknown-linux-gnu
 
 The archive and its SHA-256 file are written to `target/distrib/`. Local builds
 do not prove that macOS or Windows artifacts work; those need native CI checks.
-These commands do not publish a release. Commits, pushes, release tags, and
-publication require explicit owner permission. The repository remains private
-until the final publication stage.
+These commands build artifacts without publishing a release.
 
 ### Prepare a release
 
@@ -111,12 +109,18 @@ are rejected. `release.toml` sets `publish = false` and `push = false`; registry
 publication remains owned by the GitHub Release pipeline. The pre-release hook
 regenerates dependency notices during actual preparation and skips the dry-run.
 
-Actual preparation with `--execute` creates local commits and tags and requires
-explicit owner permission. A later push needs separate permission. Review the
-prepared changelog and run `dist plan` before approving the release. Cargo-dist
+Actual preparation with `--execute` creates local commits and tags. Review the
+prepared changelog and run `dist plan` before pushing the release tag. Cargo-dist
 checks which package version the tag selects, creates archives/installers and
 includes the curated changelog in its release body. Keep checks against the
 actual extracted binaries in the archive gate.
+
+### Workflow permissions
+
+Cargo-dist grants `contents: write` to built-in release jobs. Custom source,
+archive and installer gates use `contents: read`. Build scripts can access the
+built-in jobs' `GH_TOKEN`; disabling checkout credential persistence does not
+remove that environment variable.
 
 ### Source and archive gates
 
@@ -134,10 +138,8 @@ instructions and workflow configuration are excluded.
 The regular CI workflow also runs `cargo check --locked --all-targets` on the
 minimum Rust version declared in Cargo.toml. A two-component version such as
 1.91 selects 1.91.0 explicitly. Full tests stay in the existing platform matrix.
-Installation from an extracted crate and installed-binary stdio smoke are
-separate first-release acceptance checks, not repeated by the package workflow.
-Repeat them for the final release candidate; actual registry installation waits
-for the final publication stage.
+The package workflow verifies the source build. Check installation from the
+extracted crate and run the installed-binary stdio smoke for the release candidate.
 
 `verify-archives.yml` uses the four native runners from cargo-dist's plan. It
 checks each downloaded archive's SHA-256, executable, README, changelog and licence/notice
@@ -159,9 +161,6 @@ are bounded by ten seconds. An explicit missing binary path fails rather than
 falling back to Cargo's executable. Ordinary tests without the environment
 variable still use Cargo's binary. CI requires the override before artifact smoke.
 
-These are archive gates. Native macOS/Windows execution still needs hosted CI;
-generated-installer and published-registry acceptance remain separate release gates.
-
 `verify-installers.yml` downloads the current target archive and generated
 installer scripts from workflow artifacts. Each native shell runs its stock
 installer against local `file://` archives and installs into the runner's temporary
@@ -173,10 +172,9 @@ download URLs or private-release authentication.
 The installer check uses the custom publish-job phase, which runs after global
 artifacts and the host gate. With `github-release = "announce"`, the GitHub Release
 is created only after successful installer checks. `publish-prereleases = true`
-keeps those checks active for RC tags. These are read-only validation jobs;
-registry upload remains a separate final-stage gate. Ordinary PR archive checks
-stay in verify-archives.yml. Native macOS/Windows installer execution still needs
-hosted CI; local Linux results do not complete platform acceptance.
+keeps those checks active for RC tags. These read-only jobs validate installation;
+they do not publish to a package registry. PR archive checks run in
+`verify-archives.yml`.
 
 ### Installer artifacts
 
@@ -190,27 +188,21 @@ dist build --artifacts=global --output-format=json
 
 Collect every native build's `*-dist-manifest.json` into `target/distrib/` before
 this step. The shell installer obtains archive checksums from those manifests;
-a plan alone does not contain the built payload hashes. Use actual native
-artifacts and manifests for acceptance, not invented cross-platform checksums.
+a plan alone does not contain the built payload hashes.
 
 The scripts install to `~/.local/bin` without needing Cargo. Test with
 `VENUE_READER_UNMANAGED_INSTALL` and `VENUE_READER_NO_MODIFY_PATH=1` to avoid
 changing the test machine's profiles or user PATH. Override the artifact base
 URL with `VENUE_READER_DOWNLOAD_URL` when testing an isolated download server.
-The scripts also accept `VENUE_READER_GITHUB_TOKEN`; authenticated private GitHub
-release downloads still require separate acceptance before publication.
+Use `VENUE_READER_GITHUB_TOKEN` for authenticated GitHub release downloads.
 
-Use the standard cargo-dist 0.33.1 installers. Shell skips SHA-256 verification
-when `sha256sum` is absent, and PowerShell does not check archive hashes. These
-are accepted upstream limitations; do not maintain a custom installer patch.
-README documents explicit manual archive verification. Revisit the limitations
-when a released cargo-dist version addresses them; track
+The cargo-dist 0.33.1 shell installer skips SHA-256 verification when
+`sha256sum` is absent; its PowerShell installer does not check archive hashes.
+See README for manual archive verification and
 [upstream checksum support](https://github.com/axodotdev/cargo-dist/issues/2397).
 
-Archive checksum checks in CI and native installation smoke remain release
-gates. Do not require the stock installers to reject corrupt payloads where
-upstream skips verification. Generating scripts or passing a Linux-only smoke
-check does not prove native macOS/Windows installation.
+CI checks archive checksums and runs the installation smoke on each target's
+native runner.
 
 ## Check the documentation
 
@@ -233,7 +225,7 @@ anchors locally, so the same README works in source packages and on GitHub.
 
 When server behavior changes, update the matching wiki page and run these checks
 against that server checkout. The server's normal `cargo test` does not check
-the wiki. Hosted wiki CI is not configured yet.
+the wiki.
 
 Do not add Markdown files under wiki test directories. They can appear as wiki
 pages. Keep test data in source files or non-markup fixture formats.
