@@ -56,7 +56,7 @@ Install the pinned maintainer tools:
 
 ```sh
 cargo install cargo-dist --version 0.33.1 --locked
-cargo install cargo-about --version 0.9.3 --locked
+cargo install cargo-about --version 0.9.3 --locked --features cli
 cargo install cargo-release --version 1.1.7 --locked
 cargo install git-cliff --version 2.14.2 --locked
 ```
@@ -155,6 +155,11 @@ extracted crate and run the installed-binary stdio smoke for the release candida
 checks each downloaded archive's SHA-256, executable, README, changelog and licence/notice
 files, plus Unix execute permissions. It builds the existing stdio test harness
 and runs it against the extracted executable before the host job can proceed.
+
+After publication, `verify-release.yml` repeats those archive checks using
+`gh release download` for the exact release tag. It uses the same native runners
+and smoke test, with read-only authentication for private repositories. A failure
+fails the pipeline; it does not remove the release or replace its immutable assets.
 
 To exercise a Linux archive locally from the server checkout, extract it first:
 
