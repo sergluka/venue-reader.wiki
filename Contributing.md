@@ -58,6 +58,7 @@ Install the pinned maintainer tools:
 cargo install cargo-dist --version 0.33.1 --locked
 cargo install cargo-about --version 0.9.3 --locked
 cargo install cargo-release --version 1.1.7 --locked
+cargo install git-cliff --version 2.14.2 --locked
 ```
 
 Check that `dist --version` reports `cargo-dist 0.33.1`. Regenerate dependency
@@ -90,30 +91,39 @@ The archive and its SHA-256 file are written to `target/distrib/`. Local builds
 do not prove that macOS or Windows artifacts work; those need native CI checks.
 These commands build artifacts without publishing a release.
 
-### Prepare a release
+### Create a release
 
-Keep curated notes in CHANGELOG.md under `Unreleased`. The two standard
-`pre-release-replacements` in `release.toml` create the stable version heading
-and UTC date, then restore an empty Unreleased heading for later changes.
-Prereleases keep the notes in Unreleased; cargo-dist can use them for RC notes.
+Use a clean checkout containing the changes to release. Commit messages follow
+Conventional Commits: `feat` entries become Added, `fix` entries become Fixed,
+and `perf` entries become Performance. Breaking changes are retained for every
+commit type; other maintenance entries are omitted. Preserve exact technical
+identifiers in commit messages.
 
-From a clean server checkout, preview the first stable release:
+Preview a selected version:
 
 ```sh
 cargo release 0.1.0
 ```
 
-This is cargo-release's default dry-run: it previews version/changelog changes
-and tag `v0.1.0` without changing files or creating commits/tags. Dirty checkouts
-are rejected. `release.toml` sets `publish = false` and `push = false`; registry
-publication remains owned by the GitHub Release pipeline. The pre-release hook
-regenerates dependency notices during actual preparation and skips the dry-run.
+Dry-run is the default and changes no files or refs. To execute the release:
 
-Actual preparation with `--execute` creates local commits and tags. Review the
-prepared changelog and run `dist plan` before pushing the release tag. Cargo-dist
-checks which package version the tag selects, creates archives/installers and
-includes the curated changelog in its release body. Keep checks against the
-actual extracted binaries in the archive gate.
+```sh
+cargo release 0.1.0 --execute
+```
+
+Cargo-release updates Cargo.toml/Cargo.lock, generates CHANGELOG.md with git-cliff,
+regenerates dependency licences, and creates the local release commit and tag.
+The hook skips file generation during dry-run. Existing
+prerelease tags are ignored as changelog boundaries so their changes appear in
+the stable notes. A separate tag push starts GitHub Actions, which builds and
+verifies the tagged source before creating the GitHub Release with archives,
+installers and checksums.
+
+`publish = false` and `push = false` keep release preparation local. Uploading
+the branch and tag is a separate operation.
+The generated changelog supplies cargo-dist's release notes. A failed hook stops
+preparation before commit/tag. Keep native archive and installer checks in
+CI before GitHub Release creation.
 
 ### Workflow permissions
 
