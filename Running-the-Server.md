@@ -22,8 +22,7 @@ For explicit verification, follow the README's
 [manual archive instructions](../venue-reader/README.md#manual-archive-installation)
 before extracting the downloaded archive.
 
-For a custom directory without profile or PATH changes, set
-`VENUE_READER_UNMANAGED_INSTALL` before running the installer:
+Install into a custom directory without modifying PATH or shell configuration:
 
 ```sh
 export VENUE_READER_UNMANAGED_INSTALL="$PWD/venue-reader-bin"
@@ -38,6 +37,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\venue-reader-installer.ps1
 Configure the LSP client with that executable's full path, or add the directory
 to PATH yourself. To keep the default directory but skip automatic PATH changes,
 set `VENUE_READER_NO_MODIFY_PATH=1` instead.
+
+For releases with artifact attestations, follow the README's
+[provenance verification instructions](../venue-reader/README.md#release-provenance)
+and review the source revision and workflow reported by the GitHub CLI.
 
 ## Build and launch
 
