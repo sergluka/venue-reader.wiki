@@ -1,6 +1,6 @@
 # Venue examples
 
-[Home](Home.md)
+[Home](https://github.com/sergluka/venue-reader/wiki/Home)
 
 Choose the dictionary for the exact API, session type and release that produced
 the log. Order entry, market data and drop copy can have different dictionaries
@@ -156,7 +156,7 @@ file exists for every Optiq interface or that its redistribution is permitted.
 
 ## Other supported dictionary arrangements
 
-These generic recipes complete the [supported binding forms](Dictionaries.md#registering-and-selecting-dictionaries).
+These generic recipes complete the [supported binding forms](https://github.com/sergluka/venue-reader/wiki/Dictionaries#registering-and-selecting-dictionaries).
 They are not attributed to a particular venue. The SP2 application file must
 have XML metadata declaring SP2; the Latest file must be QuickFIX XML with
 `version="FIX.Latest"`, not an Orchestra or Unified Repository source.

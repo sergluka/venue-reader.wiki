@@ -1,6 +1,6 @@
 # Diagnostics and quick fixes
 
-[Home](Home.md)
+[Home](https://github.com/sergluka/venue-reader/wiki/Home)
 
 Five FIX rules are implemented. All are enabled by default:
 
@@ -73,4 +73,4 @@ a group are not reported. The version resolver separately rejects duplicate
 identity selectors.
 
 Configuration errors are reported separately and remain visible when
-`diagnostics.enabled = false`. See [Configuration](Configuration.md).
+`diagnostics.enabled = false`. See [Configuration](https://github.com/sergluka/venue-reader/wiki/Configuration).

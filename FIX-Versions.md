@@ -1,6 +1,6 @@
 # FIX versions
 
-[Home](Home.md)
+[Home](https://github.com/sergluka/venue-reader/wiki/Home)
 
 Each line selects its own transport and application dictionaries. One log
 can contain different FIX versions. The transport supplies the header, trailer,
@@ -41,7 +41,7 @@ reports the missing identity.
 
 A registration with `default = true` supplies a dictionary for a known identity.
 It does not supply a missing application release. See
-[dictionary registration and selection](Dictionaries.md#registering-and-selecting-dictionaries).
+[dictionary registration and selection](https://github.com/sergluka/venue-reader/wiki/Dictionaries#registering-and-selecting-dictionaries).
 
 ## Extension packs and custom versions
 
@@ -87,4 +87,4 @@ version-dependent links.
 Missing application identity preserves available transport decoding. Malformed
 or repeated selectors are rejected, including identical repetitions. Selectors
 inside groups, or selectors whose structural ownership is unresolved, invalidate
-the interpretation that depends on them. See [Diagnostics](Diagnostics.md).
+the interpretation that depends on them. See [Diagnostics](https://github.com/sergluka/venue-reader/wiki/Diagnostics).

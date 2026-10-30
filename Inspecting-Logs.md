@@ -1,12 +1,12 @@
 # Inspecting logs
 
-[Home](Home.md)
+[Home](https://github.com/sergluka/venue-reader/wiki/Home)
 
 Venue Reader processes one FIX message per line. It accepts SOH, pipe (`|`), and
 caret (`^`) separators, and can skip a log prefix before `BeginString(8)`.
 Blank lines and `#` comments are supported.
 
-The README has [expandable text previews](../venue-reader/README.md#inspecting-messages)
+The README has [expandable text previews](https://github.com/sergluka/venue-reader/blob/master/README.md#inspecting-messages)
 for hover, labels, summaries, outline, decoding, highlighting and repairs.
 
 **Limit:** The parser selects one separator for each line. If several separator
@@ -137,7 +137,7 @@ Details are available for `NewOrderSingle`, `ExecutionReport`, `Logout`,
 not reconstruct order lifecycles or correlate session history.
 
 Summary lenses are display-only: their command identifier is empty.
-See [editor limitations](Troubleshooting.md#editor-limitations) before trying
+See [editor limitations](https://github.com/sergluka/venue-reader/wiki/Troubleshooting#editor-limitations) before trying
 to run a summary as a command.
 
 ## Hover
@@ -194,7 +194,7 @@ A custom field shows no introduction or deprecation dates, and under a "Not in"
 note the dictionary's own dates are left out. Only a field standard in that
 version links into the reference site's pages for it. Where the two sources
 disagree about a field, hover says nothing about it;
-[Standard status](Dictionary-Sources.md#standard-status) explains how this is decided.
+[Standard status](https://github.com/sergluka/venue-reader/wiki/Dictionary-Sources#standard-status) explains how this is decided.
 
 A tag the selected dictionary does not define is still named and placed
 against standard FIX when FIX Latest or a bundled version knows it: `1328=…`
@@ -204,9 +204,9 @@ note says the dictionary lacks it — *Not defined by "desk"*. Nothing else is
 claimed: no datatype, description or lifecycle line, and a versioned link only
 where the tag is standard in the line's version. A tag neither source knows,
 or one the sources dispute, has no hover; the `unknownTag` diagnostic
-([Diagnostics](Diagnostics.md)) still says the dictionary lacks it.
+([Diagnostics](https://github.com/sergluka/venue-reader/wiki/Diagnostics)) still says the dictionary lacks it.
 
-For a tag no line carries, [`fix.describeTag`](LSP-Reference.md#fixdescribetag) answers from
+For a tag no line carries, [`fix.describeTag`](https://github.com/sergluka/venue-reader/wiki/LSP-Reference#fixdescribetag) answers from
 FIXT 1.1 for a transport field and otherwise from the newest version that
 defines the tag, with that tag's lifespan in place of a note about any one
 version.

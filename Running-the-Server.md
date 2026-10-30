@@ -1,6 +1,6 @@
 # Running the server
 
-[Home](Home.md)
+[Home](https://github.com/sergluka/venue-reader/wiki/Home)
 
 ## Installation
 
@@ -19,7 +19,7 @@ open a new terminal afterward. No administrator privileges are needed.
 The installers use standard cargo-dist behavior: shell checks archive SHA-256
 only when `sha256sum` is available, and PowerShell does not check archive hashes.
 For explicit verification, follow the README's
-[manual archive instructions](../venue-reader/README.md#manual-archive-installation)
+[manual archive instructions](https://github.com/sergluka/venue-reader/blob/master/README.md#manual-archive-installation)
 before extracting the downloaded archive.
 
 Install into a custom directory without modifying PATH or shell configuration:
@@ -38,9 +38,14 @@ Configure the LSP client with that executable's full path, or add the directory
 to PATH yourself. To keep the default directory but skip automatic PATH changes,
 set `VENUE_READER_NO_MODIFY_PATH=1` instead.
 
-For releases with artifact attestations, follow the README's
-[provenance verification instructions](../venue-reader/README.md#release-provenance)
-and review the source revision and workflow reported by the GitHub CLI.
+For releases with artifact attestations, verify the downloaded archive with the
+GitHub CLI, using your platform's archive name:
+
+```sh
+gh attestation verify venue-reader-x86_64-unknown-linux-gnu.tar.gz --repo sergluka/venue-reader
+```
+
+Review the source revision and workflow reported by the command.
 
 ## Build and launch
 
@@ -80,5 +85,5 @@ venue-reader --help
 | `--help`, `-h` | Print usage and exit. |
 
 Stdout is reserved for LSP traffic. There is no `--config` option; settings
-come from the [configuration sources](Configuration.md).
-See [Security](Security.md#local-logging) before sharing debug or trace logs.
+come from the [configuration sources](https://github.com/sergluka/venue-reader/wiki/Configuration).
+See [Security](https://github.com/sergluka/venue-reader/wiki/Security#local-logging) before sharing debug or trace logs.

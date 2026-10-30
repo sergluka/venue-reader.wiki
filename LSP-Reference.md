@@ -1,6 +1,6 @@
 # LSP methods and commands
 
-[Home](Home.md)
+[Home](https://github.com/sergluka/venue-reader/wiki/Home)
 
 | Method | Function / requirement |
 | --- | --- |
@@ -37,8 +37,8 @@ include `quickfix` in `context.only`. Manually invoked requests may omit
 `context.only`. A request that asks only for another action kind returns no
 quick fixes.
 
-See [Diagnostics](Diagnostics.md) for repair conditions and
-[Settings reference](Configuration-Reference.md) for range limits.
+See [Diagnostics](https://github.com/sergluka/venue-reader/wiki/Diagnostics) for repair conditions and
+[Settings reference](https://github.com/sergluka/venue-reader/wiki/Configuration-Reference) for range limits.
 
 ## Custom commands
 
@@ -65,7 +65,7 @@ Returns a single string of decoded fields:
 }
 ```
 
-For the [Heartbeat example](Inspecting-Logs.md#usage), this selects `MsgType(35)` and returns
+For the [Heartbeat example](https://github.com/sergluka/venue-reader/wiki/Inspecting-Logs#usage), this selects `MsgType(35)` and returns
 `35(MsgType)=0(Heartbeat)` with the default label formats.
 Output uses `|` between fields and newlines between lines.
 

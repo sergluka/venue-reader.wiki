@@ -57,6 +57,14 @@ def links(path):
                 and parsed.path.startswith(wiki_prefix)
             ):
                 target = WIKI / (unquote(parsed.path[len(wiki_prefix):]) + ".md")
+            elif (
+                parsed.scheme == "https"
+                and parsed.netloc == "github.com"
+                and parsed.path.startswith("/sergluka/venue-reader/blob/master/")
+            ):
+                target = SERVER / unquote(
+                    parsed.path.removeprefix("/sergluka/venue-reader/blob/master/")
+                )
             elif parsed.scheme or parsed.netloc:
                 continue
             else:

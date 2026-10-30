@@ -1,17 +1,17 @@
 # Troubleshooting
 
-[Home](Home.md)
+[Home](https://github.com/sergluka/venue-reader/wiki/Home)
 
 ## Missing labels or message details
 
 - Tag-name and enum hints are on by default. If they are missing, check
   whether your editor displays inlay hints and whether your
-  [configuration](Configuration.md) disables `inlayHints.tagNames.enabled`
+  [configuration](https://github.com/sergluka/venue-reader/wiki/Configuration) disables `inlayHints.tagNames.enabled`
   or `inlayHints.enumValues.enabled`.
 - A FIXT application message needs an application identity. Check
   `ApplVerID(1128)`, the selected dictionary pair, or `defaultApplVerID`.
   The server does not infer a default from another log line.
-- Check [FIX versions](FIX-Versions.md) for missing, repeated, unsupported,
+- Check [FIX versions](https://github.com/sergluka/venue-reader/wiki/FIX-Versions) for missing, repeated, unsupported,
   or conflicting identity fields.
 - A custom XML file needs `allowDictionaryPath = true` in personal or global
   settings. A project file cannot enable this permission.
@@ -20,7 +20,7 @@
 
 ## Configuration errors
 
-Use the [configuration guide](Configuration.md#applying-changes-and-troubleshooting)
+Use the [configuration guide](https://github.com/sergluka/venue-reader/wiki/Configuration#applying-changes-and-troubleshooting)
 to distinguish rejected updates from settings omitted with warnings.
 Missing configured XML files, file-access failures, and configuration-request
 failures are fatal. Configuration batches also have a 500 ms deadline.
@@ -28,12 +28,12 @@ Check file paths, permissions, and client responsiveness before restarting.
 
 For `fix.describeTag`, a pending configuration means retry later. A rejected
 initial configuration requires a valid settings update before retrying.
-See [command errors](LSP-Reference.md#fixdescribetag).
+See [command errors](https://github.com/sergluka/venue-reader/wiki/LSP-Reference#fixdescribetag).
 
 ## Large logs
 
 Requests are bounded to keep large logs usable. The default limits are listed
-under [Configuration](Configuration-Reference.md).
+under [Configuration](https://github.com/sergluka/venue-reader/wiki/Configuration-Reference).
 
 - Code lens returns no summaries for documents above `limits.codeLensLines`.
   For larger logs, use `messageSummary.channels.codeLens = false` and
@@ -87,8 +87,8 @@ TODO: Add VS Code compatibility notes.
 
 For missing quick fixes, check both client capabilities and the request shape.
 Automatic requests need `context.only` to include `quickfix`; manual requests
-may omit it. See [quick-fix requests](LSP-Reference.md#quick-fix-requests).
+may omit it. See [quick-fix requests](https://github.com/sergluka/venue-reader/wiki/LSP-Reference#quick-fix-requests).
 
 Use synthetic messages when reporting a problem. Do not share private logs.
 Debug and trace logs can also contain protocol payloads; see
-[local logging](Security.md#local-logging).
+[local logging](https://github.com/sergluka/venue-reader/wiki/Security#local-logging).

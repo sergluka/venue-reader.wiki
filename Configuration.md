@@ -1,16 +1,16 @@
 # Configuration sources and examples
 
-[Home](Home.md)
+[Home](https://github.com/sergluka/venue-reader/wiki/Home)
 
 This guide explains where settings come from, which values take priority,
 and how changes reach the server. Use the same setting names in LSP, TOML,
 and modelines. Full default files are in the
-[settings reference](Configuration-Reference.md).
+[settings reference](https://github.com/sergluka/venue-reader/wiki/Configuration-Reference).
 
 Only supplied values override lower-priority values. This also applies when
 a supplied value equals a built-in default. Objects merge one setting at a
 time. Dictionary declarations accumulate, subject to the
-[name and default rules](Dictionaries.md#registering-and-selecting-dictionaries).
+[name and default rules](https://github.com/sergluka/venue-reader/wiki/Dictionaries#registering-and-selecting-dictionaries).
 
 ## Sources and precedence
 
@@ -67,7 +67,7 @@ Personal settings live in `venue-reader/config.toml` inside the server user's
 configuration directory: `$XDG_CONFIG_HOME/venue-reader/config.toml`, or
 `~/.config/venue-reader/config.toml` when that variable is unset, empty, or relative.
 
-Start with the [commented TOML defaults](Configuration-Reference.md#toml-file)
+Start with the [commented TOML defaults](https://github.com/sergluka/venue-reader/wiki/Configuration-Reference#toml-file)
 and keep only the settings you want to change.
 
 Put project settings in `.venue-reader.toml`. Nested directories can have their own
@@ -101,8 +101,8 @@ files above or below it still apply.
 
 TOML has no format-version field. Unknown server keys reject the file's
 settings. Known editor-owned settings are ignored; duplicate TOML keys are
-invalid. See the [personal schema](../venue-reader/schema/venue-reader-user.schema.json) and
-[project schema](../venue-reader/schema/venue-reader-project.schema.json).
+invalid. See the [personal schema](https://github.com/sergluka/venue-reader/blob/master/schema/venue-reader-user.schema.json) and
+[project schema](https://github.com/sergluka/venue-reader/blob/master/schema/venue-reader-project.schema.json).
 
 ## Modelines
 
@@ -139,7 +139,7 @@ TOML has no `unset` value. Remove the key instead.
 
 The server ignores global-only settings in project files or modelines and
 reports a configuration warning. A document cannot grant itself dictionary
-file access or redirect reference links. See [Security](Security.md).
+file access or redirect reference links. See [Security](https://github.com/sergluka/venue-reader/wiki/Security).
 
 ## Applying changes and troubleshooting
 
@@ -171,7 +171,7 @@ Other valid settings in the update apply, and lower-priority values remain
 available for the omitted settings.
 
 Unknown global JSON keys do not reject the update as unknown TOML keys do.
-Use the [global schema](../venue-reader/schema/venue-reader.schema.json) to find misspellings.
+Use the [global schema](https://github.com/sergluka/venue-reader/blob/master/schema/venue-reader.schema.json) to find misspellings.
 
 Missing optional configuration files are normal. A missing configured XML
 file, a permission error, another configuration I/O failure, or a failed LSP
@@ -180,4 +180,4 @@ configuration request terminates the server.
 **Limit:** Each configuration update has a 500 ms deadline. This includes the
 client response, file loading, and preparation. Exceeding the deadline also
 terminates the server. Check paths, file access, and client responsiveness
-before restarting. See [Troubleshooting](Troubleshooting.md).
+before restarting. See [Troubleshooting](https://github.com/sergluka/venue-reader/wiki/Troubleshooting).

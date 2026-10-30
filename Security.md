@@ -1,10 +1,10 @@
 # Security
 
-[Home](Home.md)
+[Home](https://github.com/sergluka/venue-reader/wiki/Home)
 
 ## Report a vulnerability
 
-Follow the repository's [security policy](../venue-reader/SECURITY.md) for
+Follow the repository's [security policy](https://github.com/sergluka/venue-reader/blob/master/SECURITY.md) for
 supported versions and private reporting. GitHub's private reporting form is
 unavailable during private release preparation; the policy describes how to
 request a private channel without publishing vulnerability details.

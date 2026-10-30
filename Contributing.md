@@ -1,13 +1,13 @@
 # Contributing
 
-[Home](Home.md)
+[Home](https://github.com/sergluka/venue-reader/wiki/Home)
 
 This guide is for developers preparing pull requests. Start with the
-[contributor guide](../venue-reader/CONTRIBUTING.md). Discuss substantial changes
+[contributor guide](https://github.com/sergluka/venue-reader/blob/master/CONTRIBUTING.md). Discuss substantial changes
 in an issue before implementation.
 
 Use the [bug report form](https://github.com/sergluka/venue-reader/issues/new?template=bug_report.yml)
-for reproducible problems and the [security policy](../venue-reader/SECURITY.md)
+for reproducible problems and the [security policy](https://github.com/sergluka/venue-reader/blob/master/SECURITY.md)
 for suspected vulnerabilities.
 
 ## Prepare a change

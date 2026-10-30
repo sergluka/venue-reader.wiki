@@ -1,6 +1,6 @@
 # Semantic tokens
 
-[Home](Home.md)
+[Home](https://github.com/sergluka/venue-reader/wiki/Home)
 
 The server emits token types and modifiers; the client chooses their visual
 appearance. `BeginString(8)` and `MsgType(35)` have dedicated classifications.

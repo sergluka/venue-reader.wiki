@@ -1,6 +1,6 @@
 # Settings reference
 
-[Home](Home.md)
+[Home](https://github.com/sergluka/venue-reader/wiki/Home)
 
 This page contains the complete built-in defaults in two formats:
 
@@ -8,7 +8,7 @@ This page contains the complete built-in defaults in two formats:
 - [JSON for an LSP client](#json-for-lsp-clients).
 
 For file locations, precedence, allowed scopes and reloads, use the
-[configuration guide](Configuration.md). Keep only the settings you want to override.
+[configuration guide](https://github.com/sergluka/venue-reader/wiki/Configuration). Keep only the settings you want to override.
 
 ## Built-in defaults
 
@@ -136,7 +136,7 @@ cachedLines = 4000
 
 Use this object as `initializationOptions.fix`. For
 `workspace/didChangeConfiguration`, put it under `settings.fix`.
-See the [configuration guide](Configuration.md#lsp-settings) for client examples.
+See the [configuration guide](https://github.com/sergluka/venue-reader/wiki/Configuration#lsp-settings) for client examples.
 
 ```json
 {

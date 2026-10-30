@@ -1,6 +1,6 @@
 # Bundled dictionary sources
 
-[Home](Home.md)
+[Home](https://github.com/sergluka/venue-reader/wiki/Home)
 
 The dictionaries are built from public sources and compiled into the binary:
 
@@ -24,9 +24,9 @@ QuickFIX/J values already present remain, even where they reflect a later
 extension pack.
 
 Pinned commits, source hashes, projection rules, and regeneration instructions
-are in [Bundled dictionary data](../venue-reader/xml/README.md). Licensing and attribution are
-preserved in [THIRD_PARTY_LICENSES.txt](../venue-reader/THIRD_PARTY_LICENSES.txt) and
-[NOTICE](../venue-reader/NOTICE). Dictionaries are not downloaded at runtime.
+are in [Bundled dictionary data](https://github.com/sergluka/venue-reader/blob/master/xml/README.md). Licensing and attribution are
+preserved in [THIRD_PARTY_LICENSES.txt](https://github.com/sergluka/venue-reader/blob/master/THIRD_PARTY_LICENSES.txt) and
+[NOTICE](https://github.com/sergluka/venue-reader/blob/master/NOTICE). Dictionaries are not downloaded at runtime.
 
 ## Standard status
 
@@ -50,4 +50,4 @@ says nothing where they disagree:
   about values yet.
 
 Examples and how the counts are pinned are in
-[Bundled dictionary data](../venue-reader/xml/README.md#standard-status--two-witnesses).
+[Bundled dictionary data](https://github.com/sergluka/venue-reader/blob/master/xml/README.md#standard-status--two-witnesses).

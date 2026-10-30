@@ -1,6 +1,6 @@
 # Loading custom dictionaries
 
-[Home](Home.md)
+[Home](https://github.com/sergluka/venue-reader/wiki/Home)
 
 Each dictionary source must contain the definitions needed for its role.
 A custom source does not inherit missing fields, enum values, messages, or
@@ -9,11 +9,11 @@ groups from bundled dictionaries.
 You can bind separate transport and application sources. The server keeps each
 field associated with its source, including inside nested groups. The same tag
 can have different types or enum labels in the two sources. See
-[FIX versions](FIX-Versions.md) for transport and application roles.
+[FIX versions](https://github.com/sergluka/venue-reader/wiki/FIX-Versions) for transport and application roles.
 
 Hover compares each field of a custom dictionary with standard FIX for the
 line's version and marks the ones that version does not define; see
-[Hover](Inspecting-Logs.md#hover).
+[Hover](https://github.com/sergluka/venue-reader/wiki/Inspecting-Logs#hover).
 
 ## Supported format
 
@@ -76,13 +76,13 @@ There is no `dictionaries[].version` option. Direct loading of FIX
 Orchestra XML is not supported; Orchestra is used to build bundled metadata.
 
 A working synthetic example is
-[included](../venue-reader/xml/custom/synthetic/oe-fix44.xml).
+[included](https://github.com/sergluka/venue-reader/blob/master/xml/custom/synthetic/oe-fix44.xml).
 
 ## Registering and selecting dictionaries
 
 **Requires explicit permission:** To read XML files, enable `allowDictionaryPath`
 in personal TOML or global LSP settings. A project file or modeline cannot
-grant this permission. See [dictionary file access](Security.md#dictionary-file-access).
+grant this permission. See [dictionary file access](https://github.com/sergluka/venue-reader/wiki/Security#dictionary-file-access).
 
 Bindings that use only bundled sources do not need file access. The following
 is a global LSP `fix` section:
@@ -235,7 +235,7 @@ and its defaults for that line, resolves the matching default pair, and reports
 
 Only a transport-only family lets the application change for each message.
 Selecting a dictionary does not enable dictionary decoding for fragments that
-lack `BeginString(8)`. See [FIX versions](FIX-Versions.md).
+lack `BeginString(8)`. See [FIX versions](https://github.com/sergluka/venue-reader/wiki/FIX-Versions).
 
 ## Path resolution
 
