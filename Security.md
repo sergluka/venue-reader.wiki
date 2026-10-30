@@ -5,9 +5,8 @@
 ## Report a vulnerability
 
 Follow the repository's [security policy](https://github.com/sergluka/venue-reader/blob/master/SECURITY.md) for
-supported versions and private reporting. GitHub's private reporting form is
-unavailable during private release preparation; the policy describes how to
-request a private channel without publishing vulnerability details.
+supported versions. Use [GitHub private vulnerability reporting](https://github.com/sergluka/venue-reader/security/advisories/new)
+for suspected vulnerabilities; do not disclose details in public issues.
 Use synthetic data in reports, including private reports. Do not send real FIX
 logs, private dictionaries, credentials or unrestricted debug/trace output.
 

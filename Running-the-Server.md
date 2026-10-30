@@ -7,8 +7,7 @@
 The server README lists installer commands for the latest stable release and
 platform baselines under **Build and launch**. The download URLs use
 `releases/latest/download/`; replace `latest/download` with `download/v<version>`
-to select a specific release. Until the first public release,
-install from source. The release shell installer supports Linux/macOS; the
+to select a specific release. The shell installer supports Linux/macOS; the
 PowerShell installer supports Windows. Both install a prebuilt executable
 without requiring Rust or Cargo. Cargo source installation stays optional.
 
