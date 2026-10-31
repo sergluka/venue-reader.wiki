@@ -7,7 +7,7 @@ caret (`^`) separators, and can skip a log prefix before `BeginString(8)`.
 Blank lines and `#` comments are supported.
 
 The README has [expandable text previews](https://github.com/sergluka/venue-reader/blob/master/README.md#inspecting-messages)
-for hover, labels, summaries, outline, decoding, highlighting and repairs.
+for hover, labels, summaries, and outline.
 
 **Limit:** The parser selects one separator for each line. If several separator
 types occur, it chooses SOH first, then `|`, then `^`. It does not treat them

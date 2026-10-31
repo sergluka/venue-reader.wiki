@@ -108,7 +108,7 @@ fn documentation_json_settings_match_the_global_parser() {
         let mut settings = 0;
         for example in blocks {
             let value: Value = serde_json::from_str(&example).expect("valid JSON example");
-            if value.get("command").is_some() {
+            if value.get("command").is_some() || value.get("jsonrpc").is_some() {
                 continue;
             }
             let section = value.get("fix").cloned().unwrap_or(value);

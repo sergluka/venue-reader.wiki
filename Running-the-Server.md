@@ -17,8 +17,8 @@ open a new terminal afterward. No administrator privileges are needed.
 
 The installers use standard cargo-dist behavior: shell checks archive SHA-256
 only when `sha256sum` is available, and PowerShell does not check archive hashes.
-For explicit verification, follow the README's
-[manual archive instructions](https://github.com/sergluka/venue-reader/blob/master/README.md#manual-archive-installation)
+For explicit verification, follow the
+[manual archive instructions](#manual-archive-installation)
 before extracting the downloaded archive.
 
 Install into a custom directory without modifying PATH or shell configuration:
@@ -37,14 +37,47 @@ Configure the LSP client with that executable's full path, or add the directory
 to PATH yourself. To keep the default directory but skip automatic PATH changes,
 set `VENUE_READER_NO_MODIFY_PATH=1` instead.
 
-For releases with artifact attestations, verify the downloaded archive with the
-GitHub CLI, using your platform's archive name:
+### Manual archive installation
+
+Download the archive for your platform and its matching
+`.sha256` file from the same [GitHub Release](https://github.com/sergluka/venue-reader/releases).
+Verify the archive before extracting it.
+
+Linux:
+
+```sh
+sha256sum --check venue-reader-x86_64-unknown-linux-gnu.tar.gz.sha256
+```
+
+macOS (Apple Silicon; use `x86_64-apple-darwin` for Intel):
+
+```sh
+shasum -a 256 --check venue-reader-aarch64-apple-darwin.tar.gz.sha256
+```
+
+Windows PowerShell:
+
+```powershell
+(Get-FileHash .\venue-reader-x86_64-pc-windows-msvc.zip -Algorithm SHA256).Hash
+```
+
+Compare the Windows hash, ignoring letter case, with the first value in the
+matching `.sha256` file. After verification, extract the archive (`.tar.gz` on
+Linux/macOS, `.zip` on Windows) and put the executable on `PATH`, or configure
+your LSP client with its full path.
+
+### Release provenance
+
+For a release built with GitHub artifact attestations, verify the downloaded
+archive with the [GitHub CLI](https://cli.github.com/):
 
 ```sh
 gh attestation verify venue-reader-x86_64-unknown-linux-gnu.tar.gz --repo sergluka/venue-reader
 ```
 
-Review the source revision and workflow reported by the command.
+Use your platform's archive name. Review the reported source revision and release
+workflow. This verifies the recorded provenance and digest; it does not audit the
+code. Keep checksum verification for manual downloads.
 
 ## Build and launch
 

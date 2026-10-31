@@ -42,26 +42,54 @@ See [Diagnostics](https://github.com/sergluka/venue-reader/wiki/Diagnostics) for
 
 ## Custom commands
 
-Commands are invoked through `workspace/executeCommand`. The examples below
-are its `params` objects; document URIs must refer to open documents.
+Commands are invoked through `workspace/executeCommand`. Examples below show
+JSON-RPC requests and matching responses, without LSP `Content-Length` headers.
+Initialize the server and let configuration finish loading first. For
+`fix.decode` and `fix.describeOverrides`, open the
+[synthetic Heartbeat](https://github.com/sergluka/venue-reader/wiki/Inspecting-Logs#usage)
+as `file:///work/example.fix`. Examples use default settings and no custom
+dictionaries; results depend on the active configuration.
 
 ### `fix.decode`
 
 Arguments: `[uri, ranges]`, with a nonempty array of LSP ranges.
 Returns a single string of decoded fields:
 
+Request:
+
 ```json
 {
-  "command": "fix.decode",
-  "arguments": [
-    "file:///work/example.fix",
-    [
-      {
-        "start": { "line": 0, "character": 15 },
-        "end": { "line": 0, "character": 19 }
-      }
+  "jsonrpc": "2.0",
+  "id": 2,
+  "method": "workspace/executeCommand",
+  "params": {
+    "command": "fix.decode",
+    "arguments": [
+      "file:///work/example.fix",
+      [
+        {
+          "start": {
+            "line": 0,
+            "character": 15
+          },
+          "end": {
+            "line": 0,
+            "character": 19
+          }
+        }
+      ]
     ]
-  ]
+  }
+}
+```
+
+Response:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "result": "35(MsgType)=0(Heartbeat)"
 }
 ```
 
@@ -88,8 +116,31 @@ draws: `1328(RejectText?)=…`.
 Arguments: `[tag]` or `[tag, value]` — a tag number, and optionally one value
 as a string. Returns the tag description as one Markdown string:
 
+Request:
+
 ```json
-{ "command": "fix.describeTag", "arguments": [150, "F"] }
+{
+  "jsonrpc": "2.0",
+  "id": 3,
+  "method": "workspace/executeCommand",
+  "params": {
+    "command": "fix.describeTag",
+    "arguments": [
+      150,
+      "F"
+    ]
+  }
+}
+```
+
+Response:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 3,
+  "result": "**ExecType** (150) — char\n\nDescribes the specific ExecutionRpt (e.g. Pending Cancel) while OrdStatus(39) will always identify the current order status (e.g. Partially Filled).\n\n*Introduced in FIX.4.1*\n\n---\n\nValue: `F` — **Trade**\n\nTrade (partial fill or fill)\n\n*Introduced in FIX.4.3*\n\n---\n\n[FIX Reference: onixs.biz](https://www.onixs.biz/fix-dictionary/5.0.SP2/tagNum_150.html)"
+}
 ```
 
 No document is involved, so the command works with none open: a client may
@@ -129,8 +180,44 @@ Retrying the command alone cannot fix this state. Send valid settings first.
 
 Arguments: one bundled or committed global dictionary name:
 
+Request:
+
 ```json
-{ "command": "fix.useDictionary", "arguments": ["FIX.4.4"] }
+{
+  "jsonrpc": "2.0",
+  "id": 4,
+  "method": "workspace/executeCommand",
+  "params": {
+    "command": "fix.useDictionary",
+    "arguments": [
+      "FIX.4.4"
+    ]
+  }
+}
+```
+
+Response:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 4,
+  "result": {
+    "application": {
+      "customVersion": null,
+      "extensionPack": null,
+      "source": "FIX.4.4",
+      "version": "FIX.4.4"
+    },
+    "name": "FIX.4.4",
+    "source": "FIX.4.4",
+    "transport": {
+      "source": "FIX.4.4",
+      "version": "FIX.4.4"
+    },
+    "version": "FIX.4.4"
+  }
+}
 ```
 
 Selects that dictionary for the session, below project and modeline selectors.
@@ -163,10 +250,41 @@ old choice. Restarting also clears it.
 
 Arguments: one open document URI:
 
+Request:
+
 ```json
 {
-  "command": "fix.describeOverrides",
-  "arguments": ["file:///work/example.fix"]
+  "jsonrpc": "2.0",
+  "id": 5,
+  "method": "workspace/executeCommand",
+  "params": {
+    "command": "fix.describeOverrides",
+    "arguments": [
+      "file:///work/example.fix"
+    ]
+  }
+}
+```
+
+Response excerpt (other `effective` and `sources` entries omitted):
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 5,
+  "result": {
+    "dictionaries": [],
+    "effective": {
+      "hover.enabled": true
+    },
+    "sources": {
+      "hover.enabled": {
+        "layer": "default",
+        "source": "default"
+      }
+    },
+    "warnings": []
+  }
 }
 ```
 
