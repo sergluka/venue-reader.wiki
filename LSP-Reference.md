@@ -49,6 +49,9 @@ Initialize the server and let configuration finish loading first. For
 [synthetic Heartbeat](https://github.com/sergluka/venue-reader/wiki/Inspecting-Logs#usage)
 as `file:///work/example.fix`. Examples use default settings and no custom
 dictionaries; results depend on the active configuration.
+`fix.describeTag` and `fix.listDictionaries` work without an open document.
+Discover available command names through
+`initialize.capabilities.executeCommandProvider.commands`.
 
 ### `fix.decode`
 
@@ -275,7 +278,9 @@ Response:
 Selects that dictionary for the session, below project and modeline selectors.
 Personal and global LSP definitions are
 available; project-only names and paths are not. The command selects from the
-committed registry without reading or reloading XML.
+committed registry without reading or reloading XML. Use
+[`fix.listDictionaries`](#fixlistdictionaries) to discover these session
+choices.
 
 The result preserves `name`, `version`, and `source` and adds both source roles:
 
@@ -297,6 +302,136 @@ bindings report the same physical source for both roles.
 The choice survives configuration updates while its name remains registered.
 Removing that name clears the selection; adding it back does not restore the
 old choice. Restarting also clears it.
+
+### `fix.listDictionaries`
+
+Lists the dictionary names accepted by `fix.useDictionary` in one committed
+global registry. No open document is required. Check for the command in
+`initialize.capabilities.executeCommandProvider.commands` before invoking it.
+
+Arguments: omit `arguments` or send an empty array. The command accepts no
+document URI, filter, path or version argument.
+
+Request:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 6,
+  "method": "workspace/executeCommand",
+  "params": {
+    "command": "fix.listDictionaries",
+    "arguments": []
+  }
+}
+```
+
+Response excerpt (the other bundled entries are omitted):
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 6,
+  "result": {
+    "dictionaries": [
+      {
+        "name": "FIX.4.4",
+        "label": "FIX.4.4 (bundled)",
+        "kind": "bundled",
+        "definedIn": null,
+        "version": "FIX.4.4",
+        "source": "FIX.4.4",
+        "transport": { "version": "FIX.4.4", "source": "FIX.4.4" },
+        "application": {
+          "version": "FIX.4.4",
+          "extensionPack": null,
+          "customVersion": null,
+          "source": "FIX.4.4"
+        }
+      },
+      {
+        "name": "FIXT.1.1",
+        "label": "FIXT.1.1 (bundled)",
+        "kind": "bundled",
+        "definedIn": null,
+        "version": "FIXT.1.1",
+        "source": "FIXT.1.1",
+        "transport": { "version": "FIXT.1.1", "source": "FIXT.1.1" },
+        "application": null
+      }
+    ]
+  }
+}
+```
+
+The full response first lists `FIX.4.0`, `FIX.4.1`, `FIX.4.2`, `FIX.4.3`,
+`FIX.4.4`, `FIX.5.0`, `FIX.5.0SP1`, `FIX.5.0SP2`, then `FIXT.1.1`.
+Committed global names follow in ascending, case-sensitive string order.
+An empty custom registry still has these nine bundled choices. Known releases
+without bundled dictionaries, paths and version aliases are not extra choices.
+
+| Field | Contents |
+| --- | --- |
+| `name` | Unique, exact selector. Pass it unchanged to `fix.useDictionary`. |
+| `label` | Display text: the name followed by ` (bundled)` or ` (global)`. This format is stable within 0.1.x. Do not parse the label. |
+| `kind` | `bundled` or `global`. A global registration can itself use bundled sources. |
+| `definedIn` | `null` for bundled choices; otherwise an informational configuration source, such as `client` or a user-file URI/path. Do not parse it or use it as identity. |
+| `version`, `source`, `transport`, `application` | The same binding metadata as the selection response from `fix.useDictionary`. Optional application identity dimensions are explicit `null` values. |
+
+Here, `source` identifies dictionary bytes: a canonical bundled identifier or
+a resolved file path. `definedIn` identifies the registration origin. In
+`fix.describeOverrides.dictionaries`, the same information instead uses `path`
+for dictionary bytes and `source` for the configuration origin. Use each
+command's documented schema.
+
+Only successfully registered global names are included. These come from personal
+TOML and global LSP settings. Project-only names are excluded. The earliest
+successful registration wins a duplicate name, so a personal definition wins
+over a later global LSP definition of that name. Distinct names for the same
+dictionary bytes remain separate choices. A conflicting default claim does not
+remove its named choice. Failed registrations, reserved-name collisions and
+path registrations blocked by `allowDictionaryPath` are absent.
+
+Listing does not change selection, read XML or refresh configuration. All choices
+have session scope. Selecting one remains below project and modeline selectors;
+use `fix.describeOverrides` to inspect a document's effective configuration.
+
+The result describes one committed registry, not a reservation. If that registry
+stays unchanged and configuration is not rejected, every returned name is accepted
+by `fix.useDictionary`. If a configuration update removes the name before
+selection, selection fails. If it
+rebinds the name, selection uses the new binding. The selection response is
+authoritative. Refresh choices on a later invocation and handle selection errors.
+
+Until the initial base configuration commits, listing returns `RequestFailed`
+with `configuration is not ready, retry later`. An unanswered configuration
+pull also blocks listing. After its answer is submitted to the loader, or during
+a push update, listing can return the previous committed registry while the next
+one loads. A client without configuration-pull support can list after its base
+configuration commits. No document needs to be opened to make this happen.
+
+Bundled `fix.useDictionary` selections may already work before initial readiness;
+listing still waits for the complete base configuration. Report the readiness
+error and retry after configuration becomes ready. Do not substitute an empty
+or client-maintained list. If configuration was rejected, the error is
+`configuration is not ready; send a valid configuration update`. Retrying listing
+alone cannot fix that state.
+
+The compact serialized result has a fixed 1 MiB (1,048,576 byte) maximum,
+including metadata, delimiters, quoting and escaping. The JSON-RPC envelope and
+framing are excluded. Exactly the maximum is accepted. Excess rejects the whole
+request; choices are never truncated. There is no setting, request argument or
+pagination to raise this maximum. A larger registry cannot be listed unless its
+result is reduced.
+
+| Error | Cause |
+| --- | --- |
+| `InvalidParams` (-32602) | Malformed command parameters or any nonempty argument array. |
+| `RequestFailed` (-32803) | Configuration was rejected or is not ready, or the compact result exceeds 1,048,576 bytes. |
+
+The size error is `fix.listDictionaries: result exceeds 1048576 bytes`.
+Argument validation comes first, followed by rejected configuration, base
+readiness and the result-byte limit.
 
 ### `fix.describeOverrides`
 
@@ -353,6 +488,8 @@ Each `dictionaries` entry exposes the same `transport` and `application`
 objects as `fix.useDictionary`. Its `path` remains the resolved application
 source (transport source for a family), and `source` identifies the
 configuration layer that registered it, rather than the XML or bundled source.
+This document registry can contain project-only names and does not list
+bundled choices. Use `fix.listDictionaries` for session selection.
 
 It reports the last committed configuration, including while an update is
 pending. A document with no committed configuration returns `RequestFailed`.

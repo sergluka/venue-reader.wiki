@@ -24,7 +24,10 @@ time. Dictionary declarations accumulate, subject to the
 
 The `fix.useDictionary` command changes only the session's dictionary selection.
 Project configuration and modelines take precedence over this selection; the
-command does not change any other settings.
+command does not change any other settings. Use
+[`fix.listDictionaries`](https://github.com/sergluka/venue-reader/wiki/LSP-Reference#fixlistdictionaries)
+to discover bundled and committed global choices without opening a
+document. Project-only dictionary names are not session choices.
 
 Project discovery starts at the most specific workspace folder that contains
 the document. If none exists, it uses a containing `rootUri`. If neither exists,

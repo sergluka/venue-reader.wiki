@@ -227,6 +227,14 @@ arrays. Direct paths use the same shorthand rules as `path`; they cannot
 express a separate two-file pair. `fix.useDictionary` accepts canonical
 bundled names and committed global binding names only and does not load XML.
 
+Use [`fix.listDictionaries`](https://github.com/sergluka/venue-reader/wiki/LSP-Reference#fixlistdictionaries)
+to discover those session choices. It includes all nine bundled choices
+and successfully registered personal/global names, with display labels and
+binding source information. It excludes project-only names and registrations
+blocked by path policy. The earliest successful registration wins a duplicate
+name; a personal definition therefore wins over a later global LSP definition.
+Listing neither reloads XML nor changes the session selection.
+
 Selection does not change `BeginString(8)`. A selected complete pair supplies
 application identity before `defaultApplVerID`. Explicit message selectors must
 match that exact identity. On a mismatch, the server discards the whole pair
