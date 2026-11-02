@@ -60,8 +60,9 @@ partial results. Automatic code-action requests return no actions. Selection
 expansion still answers every cursor, but returns whole-line ranges only.
 
 `fix.decode` also rejects answers above `limits.decodeResultBytes`, including
-result metadata and JSON escaping. Its request must include the open document's
-version; a stale version returns `ContentModified` instead of decoded rows.
+result metadata and JSON escaping. The response includes the version of the
+snapshot used for decoding. It does not require an input version or guarantee
+that the snapshot is still current when the client receives it.
 See [decode arguments and limits](https://github.com/sergluka/venue-reader/wiki/LSP-Reference#fixdecode).
 
 ## Editor limitations

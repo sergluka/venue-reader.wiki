@@ -55,9 +55,9 @@ Discover available command names through
 
 ### `fix.decode`
 
-Arguments: `[{textDocument: {uri, version}, ranges}]`, with a required document
-version and a nonempty array of LSP ranges. The version is a signed 32-bit
-integer from document synchronization. Check for the exact command name in
+Arguments: `[{textDocument: {uri}, ranges}]`, with a document URI and a nonempty
+array of LSP ranges. No input document version is required.
+Check for `fix.decode` in
 `initialize.capabilities.executeCommandProvider.commands` before invoking it.
 
 The result identifies every requested range and every visited source row,
@@ -74,7 +74,7 @@ Request:
   "params": {
     "command": "fix.decode",
     "arguments": [{
-      "textDocument": { "uri": "file:///work/example.fix", "version": 1 },
+      "textDocument": { "uri": "file:///work/example.fix" },
       "ranges": [
         {
           "start": { "line": 0, "character": 15 },
@@ -147,19 +147,22 @@ limit.
 
 | Error | Cause |
 | --- | --- |
-| `InvalidParams` (-32602) | Malformed arguments or ranges, missing/null version, empty ranges, or a normalized start row beyond EOF. |
-| `ContentModified` (-32801) | The requested version differs from the open document's version. |
+| `InvalidParams` (-32602) | Malformed arguments or ranges, a missing or invalid URI, empty ranges, or a normalized start row beyond EOF. |
 | `RequestFailed` (-32803) | The document is closed or its configuration is not ready, or a range-count, visited-row, or result-byte limit is exceeded. |
 
 Validation checks the outer argument shape, document/configuration availability,
-version, raw range count, typed ranges and start rows, then aggregate row and
-byte budgets, in that order. The first failure determines the error.
+raw range count, typed ranges and start rows, then aggregate row and byte budgets,
+in that order. The first failure determines the error.
 
-All rows use one snapshot of text, dictionaries, and rendering settings. The
-response identifies the version decoded, not the state of the editor when it
-arrives. Clients must discard stale responses after a local edit, close/reopen,
-URI or attachment change, request replacement, or timeout. A version number
-alone cannot identify a close/reopen that reuses the same number.
+All rows use the current snapshot of text, dictionaries, and rendering settings
+captured when the request is dispatched. The response identifies that snapshot's
+version, which can differ from the document version when the response arrives.
+The server does not relabel older decoded data with a newer version.
+
+Clients decide whether a snapshot result still applies to their operation. They
+can compare the returned version with their request state and check local edits,
+document lifetime, URI, attachment, request replacement, or timeout. A version
+number alone cannot identify a close/reopen that reuses the same number.
 
 Cancellation is best effort. The current server completes this synchronous
 decode before it reads a following `$/cancelRequest`, so cancellation does not
