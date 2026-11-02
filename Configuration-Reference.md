@@ -119,9 +119,12 @@ dictionaryBytes = 16777216
 # Maximum diagnostics per document.
 diagnosticsPerDocument = 10000
 # Maximum lines per request for inlay hints, range semantic tokens and code actions.
-# fix.decode adds the selected line counts from all ranges, including overlaps.
+# fix.decode adds inclusive row counts from all ranges, including overlaps.
 # Selection expansion counts distinct cursor lines.
 rangeLines = 2000
+# Maximum compact JSON result bytes for fix.decode, including metadata and escaping.
+# The JSON-RPC envelope is excluded; zero refuses all results.
+decodeResultBytes = 8388608
 # Documents above this line count have no code-lens summaries.
 codeLensLines = 20000
 # Outline symbol budget, including fields, groups, and a truncation marker.
@@ -179,6 +182,7 @@ See the [configuration guide](https://github.com/sergluka/venue-reader/wiki/Conf
     "dictionaryBytes": 16777216,
     "diagnosticsPerDocument": 10000,
     "rangeLines": 2000,
+    "decodeResultBytes": 8388608,
     "codeLensLines": 20000,
     "documentSymbolItems": 50000,
     "semanticTokensFullLines": 2000,

@@ -42,8 +42,8 @@ fields, values, messages, and groups.
   `documentSymbol.depth` selects `messages`, `fields`, or `full`.
 - **Expand selection:** value → field → group entry → group → enclosing
   groups → message line.
-- **Decoded selections:** `fix.decode` returns annotated text for an editor
-  to display or copy.
+- **Decoded selections:** `fix.decode` returns annotated text per selected
+  range and source row, including empty results, for an editor to display or copy.
 - **Diagnostics and quick fixes:** identify missing or incorrect
   `BodyLength(9)` and `CheckSum(10)`, and repair both together.
 
@@ -59,7 +59,7 @@ For example, this synthetic Heartbeat has a valid length and checksum:
 Hover over `MsgType(35)` to inspect the message definition. Enable tag and enum
 hints to display `35(MsgType)=0(Heartbeat)` without changing the file.
 Use the outline to navigate messages and groups, or `fix.decode` to obtain
-annotated text for a selection. If `CheckSum(10)` is changed to `000`, the
+annotated text with each selected source row identified. If `CheckSum(10)` is changed to `000`, the
 editor offers an integrity diagnostic and a quick fix.
 
 ## Document symbols

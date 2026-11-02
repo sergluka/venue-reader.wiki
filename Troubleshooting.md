@@ -59,6 +59,11 @@ Explicitly requested code actions and `fix.decode` fail instead of returning
 partial results. Automatic code-action requests return no actions. Selection
 expansion still answers every cursor, but returns whole-line ranges only.
 
+`fix.decode` also rejects answers above `limits.decodeResultBytes`, including
+result metadata and JSON escaping. Its request must include the open document's
+version; a stale version returns `ContentModified` instead of decoded rows.
+See [decode arguments and limits](https://github.com/sergluka/venue-reader/wiki/LSP-Reference#fixdecode).
+
 ## Editor limitations
 
 ### Helix

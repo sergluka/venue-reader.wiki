@@ -14,7 +14,7 @@
 | `textDocument/semanticTokens/range` | Advertised when the client declares range requests. |
 | `textDocument/semanticTokens/full`, `textDocument/semanticTokens/full/delta` | Advertised instead of range mode when range requests are not declared. |
 | `textDocument/publishDiagnostics` | Server-pushed diagnostics. |
-| `workspace/executeCommand` | The four commands below. |
+| `workspace/executeCommand` | The commands below. |
 | `workspace/configuration`, `workspace/didChangeConfiguration` | Global settings retrieval and refresh. |
 | `workspace/didChangeWorkspaceFolders` | Update project configuration discovery. |
 
@@ -52,8 +52,14 @@ dictionaries; results depend on the active configuration.
 
 ### `fix.decode`
 
-Arguments: `[uri, ranges]`, with a nonempty array of LSP ranges.
-Returns a single string of decoded fields:
+Arguments: `[{textDocument: {uri, version}, ranges}]`, with a required document
+version and a nonempty array of LSP ranges. The version is a signed 32-bit
+integer from document synchronization. Check for the exact command name in
+`initialize.capabilities.executeCommandProvider.commands` before invoking it.
+
+The result identifies every requested range and every visited source row,
+including empty answers. For this example, open the Heartbeat above at version
+1 and include its final newline. Source row 1 is then empty.
 
 Request:
 
@@ -64,21 +70,19 @@ Request:
   "method": "workspace/executeCommand",
   "params": {
     "command": "fix.decode",
-    "arguments": [
-      "file:///work/example.fix",
-      [
+    "arguments": [{
+      "textDocument": { "uri": "file:///work/example.fix", "version": 1 },
+      "ranges": [
         {
-          "start": {
-            "line": 0,
-            "character": 15
-          },
-          "end": {
-            "line": 0,
-            "character": 19
-          }
+          "start": { "line": 0, "character": 15 },
+          "end": { "line": 0, "character": 19 }
+        },
+        {
+          "start": { "line": 1, "character": 0 },
+          "end": { "line": 1, "character": 0 }
         }
       ]
-    ]
+    }]
   }
 }
 ```
@@ -89,27 +93,75 @@ Response:
 {
   "jsonrpc": "2.0",
   "id": 2,
-  "result": "35(MsgType)=0(Heartbeat)"
+  "result": {
+    "textDocument": { "uri": "file:///work/example.fix", "version": 1 },
+    "results": [
+      {
+        "rangeIndex": 0,
+        "lines": [{ "line": 0, "text": "35(MsgType)=0(Heartbeat)" }]
+      },
+      {
+        "rangeIndex": 1,
+        "lines": [{ "line": 1, "text": "" }]
+      }
+    ]
+  }
 }
 ```
 
-For the [Heartbeat example](https://github.com/sergluka/venue-reader/wiki/Inspecting-Logs#usage), this selects `MsgType(35)` and returns
-`35(MsgType)=0(Heartbeat)` with the default label formats.
-Output uses `|` between fields and newlines between lines.
+`rangeIndex` is the zero-based input index. Results keep request order;
+overlapping and duplicate ranges repeat output. Within each result, `lines`
+uses ascending zero-based physical source rows. Blank, non-message, and
+separator-only selections have `text: ""`; no row is omitted. An empty range
+selects the field under the cursor. Clients can display the returned row text
+or filter empty strings and join the remaining text when row attribution is
+not needed.
 
-Every field touched by a selection is returned in full, even if the selection
-covers only part of its tag or value.
+Multiline ranges include both endpoint rows. For example, `(0,0)..(1,0)` has
+an entry for row 1 with empty text because the half-open selection touches none
+of that row's fields. Reversed endpoints are normalized. A normalized start
+row must exist; an end row beyond EOF is clamped to the last physical row.
+Columns use the negotiated UTF-8 or UTF-16 encoding and clamp to the row end.
 
-Ranges are processed independently in the supplied order; overlapping ranges
-repeat output. An empty range selects the field under the cursor. Send
-multiple ranges for rectangular or multicursor selections. The total selected
-line count must fit `limits.rangeLines`; oversized selections fail rather
-than return partial text.
+Every field touched by a selection is returned in full. Field text uses `|`
+between fields, tag/enum label formats, and group-path settings, regardless of
+whether the corresponding inlay hints are enabled. Values that are not valid
+UTF-8 use replacement characters. A tag the resolved dictionary lacks but
+standard FIX names carries the same marked name as the hints, such as
+`1328(RejectText?)=…`.
 
-The command uses tag/enum label formats and group-path settings regardless
-of whether the corresponding inlay hints are enabled. A tag the dictionary
-does not define but standard FIX names carries the same marked name the hint
-draws: `1328(RejectText?)=…`.
+A label format can itself contain a newline, so use the structured row entries
+for attribution instead of splitting `text` on newline.
+
+The sum of inclusive visited rows across all ranges, including overlaps,
+cursors, empty rows, and endpoint rows, must fit `limits.rangeLines`.
+`limits.decodeResultBytes` limits the compact JSON result value, including
+metadata, quoting, and escaping. Its default is 8 MiB (8,388,608 bytes); the
+JSON-RPC envelope and framing are excluded. Exactly the byte limit is accepted;
+zero refuses every result. Limits are global-only. A limit failure rejects the
+whole request without partial text. The byte setting is not a process-memory
+limit.
+
+| Error | Cause |
+| --- | --- |
+| `InvalidParams` (-32602) | Malformed arguments or ranges, missing/null version, empty ranges, or a normalized start row beyond EOF. |
+| `ContentModified` (-32801) | The requested version differs from the open document's version. |
+| `RequestFailed` (-32803) | The document is closed or its configuration is not ready, or a range-count, visited-row, or result-byte limit is exceeded. |
+
+Validation checks the outer argument shape, document/configuration availability,
+version, raw range count, typed ranges and start rows, then aggregate row and
+byte budgets, in that order. The first failure determines the error.
+
+All rows use one snapshot of text, dictionaries, and rendering settings. The
+response identifies the version decoded, not the state of the editor when it
+arrives. Clients must discard stale responses after a local edit, close/reopen,
+URI or attachment change, request replacement, or timeout. A version number
+alone cannot identify a close/reopen that reuses the same number.
+
+Cancellation is best effort. The current server completes this synchronous
+decode before it reads a following `$/cancelRequest`, so cancellation does not
+preempt decoding and a successful response can still arrive. Clients must ignore
+a late result after cancellation or timeout.
 
 ### `fix.describeTag`
 
