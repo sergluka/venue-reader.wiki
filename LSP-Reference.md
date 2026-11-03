@@ -44,8 +44,9 @@ See [Diagnostics](https://github.com/sergluka/venue-reader/wiki/Diagnostics) for
 
 Commands are invoked through `workspace/executeCommand`. Examples below show
 JSON-RPC requests and matching responses, without LSP `Content-Length` headers.
-Initialize the server and let configuration finish loading first. For
-`fix.decode` and `fix.describeOverrides`, open the
+Initialize the server first. `fix.describeTag` and `fix.listDictionaries` wait
+for base configuration when needed. For `fix.decode` and `fix.describeOverrides`,
+let document configuration finish loading after opening the
 [synthetic Heartbeat](https://github.com/sergluka/venue-reader/wiki/Inspecting-Logs#usage)
 as `file:///work/example.fix`. Examples use default settings and no custom
 dictionaries; results depend on the active configuration.
@@ -225,14 +226,43 @@ version defines but FIX Latest knows is answered with its name and when it
 arrived, which is all that source carries.
 
 A tag no bundled version and not FIX Latest defines fails with
-`fix.describeTag: no bundled dictionary defines tag N`. Until the client's
-configuration has been received and committed, the command fails with
-`configuration is not ready, retry later`. The reference link depends on this
-configuration, so a client that sends the command on `initialized` must retry.
+`fix.describeTag: no bundled dictionary defines tag N`. The reference link depends
+on base configuration. If configuration is not ready, the command waits on the
+server instead of requiring a client retry. The waiting rules and limits below
+also apply to `fix.listDictionaries`.
 
-If the initial configuration was rejected, the error is
-`configuration is not ready; send a valid configuration update`.
-Retrying the command alone cannot fix this state. Send valid settings first.
+#### Waiting for base configuration
+
+These two commands wait until a base configuration has committed and no
+configuration-pull reply is outstanding. No open document is required. Repeated
+configuration notifications can cause another pull before a waiting command runs.
+Once an update is submitted to the loader, the commands can use the previous
+committed configuration while that update loads. A response is not a guarantee
+that every configuration update has finished.
+
+The server accepts up to 64 waiting commands with a combined payload budget of
+1 MiB (1,048,576 bytes). Each command counts its request ID's compact JSON byte
+length and its optional tag value's UTF-8 byte length. This is a payload budget,
+not an exact process-memory limit. Each command can wait up to 5 seconds from
+admission; further configuration updates do not reset that deadline.
+
+| Error | Cause |
+| --- | --- |
+| `InvalidParams` (-32602) | Invalid arguments; checked before waiting. |
+| `RequestFailed` (-32803) | Rejected configuration, queue capacity exceeded, waiting deadline reached, or shutdown. |
+| `RequestCancelled` (-32800) | The client cancelled the waiting request. |
+
+Capacity rejection reports `pending configuration command capacity exceeded`.
+Expiry reports `configuration command wait deadline exceeded (5 seconds)`.
+If configuration is rejected, pending commands fail with
+`configuration is not ready; send a valid configuration update`. Retrying alone
+cannot fix that state. Send valid settings before a new command.
+
+Cancellation removes the command from the queue. Normal shutdown fails pending
+commands before its own response. Configuration failures and the existing
+500 ms configuration-batch deadline can terminate the server before a command's
+5-second deadline. Error responses before fatal exit are best-effort; stdio
+clients must not assume those responses arrive before the connection closes.
 
 ### `fix.useDictionary`
 
@@ -406,19 +436,17 @@ selection, selection fails. If it
 rebinds the name, selection uses the new binding. The selection response is
 authoritative. Refresh choices on a later invocation and handle selection errors.
 
-Until the initial base configuration commits, listing returns `RequestFailed`
-with `configuration is not ready, retry later`. An unanswered configuration
-pull also blocks listing. After its answer is submitted to the loader, or during
-a push update, listing can return the previous committed registry while the next
-one loads. A client without configuration-pull support can list after its base
-configuration commits. No document needs to be opened to make this happen.
+Until the initial base configuration commits, listing waits on the server.
+An unanswered configuration pull also keeps listing pending. After its answer is
+submitted to the loader, or during a push update, listing can return the previous
+committed registry while the next one loads. A client without configuration-pull
+support can list after its base configuration commits. No document needs to be
+opened to make this happen. See [waiting rules and limits](#waiting-for-base-configuration).
 
-Bundled `fix.useDictionary` selections may already work before initial readiness;
-listing still waits for the complete base configuration. Report the readiness
-error and retry after configuration becomes ready. Do not substitute an empty
-or client-maintained list. If configuration was rejected, the error is
-`configuration is not ready; send a valid configuration update`. Retrying listing
-alone cannot fix that state.
+Bundled `fix.useDictionary` selections may already work before initial readiness.
+That command does not wait for an uncommitted custom dictionary name. Listing
+waits for base readiness; do not substitute an empty or client-maintained list.
+If configuration was rejected, send valid settings before requesting a new list.
 
 The compact serialized result has a fixed 1 MiB (1,048,576 byte) maximum,
 including metadata, delimiters, quoting and escaping. The JSON-RPC envelope and
@@ -430,7 +458,8 @@ result is reduced.
 | Error | Cause |
 | --- | --- |
 | `InvalidParams` (-32602) | Malformed command parameters or any nonempty argument array. |
-| `RequestFailed` (-32803) | Configuration was rejected or is not ready, or the compact result exceeds 1,048,576 bytes. |
+| `RequestFailed` (-32803) | Configuration was rejected, a waiting limit was reached, shutdown began, or the compact result exceeds 1,048,576 bytes. |
+| `RequestCancelled` (-32800) | The client cancelled the waiting request. |
 
 The size error is `fix.listDictionaries: result exceeds 1048576 bytes`.
 Argument validation comes first, followed by rejected configuration, base

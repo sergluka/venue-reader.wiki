@@ -26,9 +26,14 @@ Missing configured XML files, file-access failures, and configuration-request
 failures are fatal. Configuration batches also have a 500 ms deadline.
 Check file paths, permissions, and client responsiveness before restarting.
 
-For `fix.describeTag`, a pending configuration means retry later. A rejected
-initial configuration requires a valid settings update before retrying.
-See [command errors](https://github.com/sergluka/venue-reader/wiki/LSP-Reference#fixdescribetag).
+`fix.describeTag` and `fix.listDictionaries` wait on the server while base
+configuration is pending. Clients do not need to poll or open a document first.
+The shared queue holds up to 64 commands and 1 MiB of accounted payload; each
+command can wait up to 5 seconds. Capacity and deadline errors have distinct
+messages. A rejected configuration requires a valid settings update before a new
+command. Fatal configuration errors can close the connection without delivering
+an error response to a waiting command.
+See [waiting rules and errors](https://github.com/sergluka/venue-reader/wiki/LSP-Reference#waiting-for-base-configuration).
 
 ## Large logs
 
