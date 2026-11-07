@@ -44,9 +44,9 @@ See [Diagnostics](https://github.com/sergluka/venue-reader/wiki/Diagnostics) for
 
 Commands are invoked through `workspace/executeCommand`. Examples below show
 JSON-RPC requests and matching responses, without LSP `Content-Length` headers.
-Initialize the server first. `fix.describeTag` and `fix.listDictionaries` wait
-for base configuration when needed. For `fix.decode` and `fix.describeOverrides`,
-let document configuration finish loading after opening the
+Initialize the server first. Configuration-dependent requests wait on the server
+for their initial configuration. For `fix.decode` and `fix.describeOverrides`,
+open the
 [synthetic Heartbeat](https://github.com/sergluka/venue-reader/wiki/Inspecting-Logs#usage)
 as `file:///work/example.fix`. Examples use default settings and no custom
 dictionaries; results depend on the active configuration.
@@ -149,11 +149,18 @@ limit.
 | Error | Cause |
 | --- | --- |
 | `InvalidParams` (-32602) | Malformed arguments or ranges, a missing or invalid URI, empty ranges, or a normalized start row beyond EOF. |
-| `RequestFailed` (-32803) | The document is closed or its configuration is not ready, or a range-count, visited-row, or result-byte limit is exceeded. |
+| `RequestFailed` (-32803) | The document is closed, a configuration-wait limit is reached, or a range-count, visited-row, or result-byte limit is exceeded. |
 
-Validation checks the outer argument shape, document/configuration availability,
-raw range count, typed ranges and start rows, then aggregate row and byte budgets,
-in that order. The first failure determines the error.
+Validation checks the outer argument shape and typed range elements before
+document/configuration availability or the range-count limit. Malformed range
+elements therefore return `InvalidParams` even when configuration is still loading,
+the document is closed, or the raw range count exceeds its limit. Once the document
+is ready, validation checks range count, normalized start rows, then aggregate row
+and byte budgets. The first failure determines the error.
+
+A queued decode whose document changes returns `ContentModified` (-32801), rather
+than applying its ranges to different text. Cancellation returns `RequestCancelled`
+(-32800). See [waiting rules](#waiting-for-configuration) for queue limits.
 
 All rows use the current snapshot of text, dictionaries, and rendering settings
 captured when the request is dispatched. The response identifies that snapshot's
@@ -229,40 +236,57 @@ A tag no bundled version and not FIX Latest defines fails with
 `fix.describeTag: no bundled dictionary defines tag N`. The reference link depends
 on base configuration. If configuration is not ready, the command waits on the
 server instead of requiring a client retry. The waiting rules and limits below
-also apply to `fix.listDictionaries`.
+apply to all configuration-dependent requests.
 
-#### Waiting for base configuration
+#### Waiting for configuration
 
-These two commands wait until a base configuration has committed and no
-configuration-pull reply is outstanding. No open document is required. Repeated
-configuration notifications can cause another pull before a waiting command runs.
-Once an update is submitted to the loader, the commands can use the previous
-committed configuration while that update loads. A response is not a guarantee
-that every configuration update has finished.
+`fix.describeTag`, `fix.listDictionaries`, and `fix.useDictionary` wait for initial
+base configuration. With configuration-pull support, readiness requires committing
+the first successful pull result; initialization settings alone are not enough.
+Without pull support, the first successful configuration batch establishes readiness.
+No open document is required for these commands.
 
-The server accepts up to 64 waiting commands with a combined payload budget of
-1 MiB (1,048,576 bytes). Each command counts its request ID's compact JSON byte
-length and its optional tag value's UTF-8 byte length. This is a payload budget,
-not an exact process-memory limit. Each command can wait up to 5 seconds from
-admission; further configuration updates do not reset that deadline.
+Document requests wait for the effective configuration of their open document.
+This includes hover, code actions, code lenses, inlay hints, resolve requests,
+selection ranges, document symbols, semantic tokens, `fix.decode`, and
+`fix.describeOverrides`. A closed document does not wait for a future open.
+
+After initial readiness, requests use the last committed configuration while
+subsequent updates load, including while a configuration-pull reply is outstanding.
+A response does not acknowledge completion of a particular configuration update.
+Configuration responses, document notifications, cancellation, and shutdown remain
+processable while requests wait.
+
+The shared queue accepts up to 64 requests with a combined logical payload budget
+of 1 MiB (1,048,576 bytes), including request IDs and retained variable-size data.
+This is not an exact process-memory limit. Each request can wait up to 5 seconds
+from admission; further updates do not reset its deadline. Startup bursts exceeding
+these limits receive errors rather than unlimited buffering.
 
 | Error | Cause |
 | --- | --- |
-| `InvalidParams` (-32602) | Invalid arguments; checked before waiting. |
+| `InvalidParams` (-32602) | Invalid arguments; configuration-independent validation precedes waiting. |
 | `RequestFailed` (-32803) | Rejected configuration, queue capacity exceeded, waiting deadline reached, or shutdown. |
 | `RequestCancelled` (-32800) | The client cancelled the waiting request. |
+| `ContentModified` (-32801) | A waiting position/range request no longer matches the document text, or a code lens is stale. |
 
-Capacity rejection reports `pending configuration command capacity exceeded`.
-Expiry reports `configuration command wait deadline exceeded (5 seconds)`.
-If configuration is rejected, pending commands fail with
-`configuration is not ready; send a valid configuration update`. Retrying alone
-cannot fix that state. Send valid settings before a new command.
+On edits, waiting position/range requests fail rather than apply old positions to
+new text. Whole-document requests can use the current version of the same document
+lifetime. Resolve requests preserve their stale-item behavior: an outdated inlay
+hint returns unchanged, while a stale code lens fails. Closing or reopening a
+document completes old requests with their method's closed-document result;
+they never run against the replacement document.
 
-Cancellation removes the command from the queue. Normal shutdown fails pending
-commands before its own response. Configuration failures and the existing
-500 ms configuration-batch deadline can terminate the server before a command's
-5-second deadline. Error responses before fatal exit are best-effort; stdio
-clients must not assume those responses arrive before the connection closes.
+Rejected configuration fails queued requests and base commands with
+`configuration is not ready; send a valid configuration update`. Ready document
+requests continue using committed settings. Retrying alone cannot repair rejected
+settings; send a valid update first.
+
+Cancellation removes a request and releases its queue budget. Normal shutdown fails
+queued requests before its own response. Configuration failures and the existing
+500 ms configuration-batch deadline can terminate the server before a request's
+5-second deadline. Error responses before fatal exit are best-effort; stdio clients
+must not assume those responses arrive before the connection closes.
 
 ### `fix.useDictionary`
 
@@ -436,17 +460,12 @@ selection, selection fails. If it
 rebinds the name, selection uses the new binding. The selection response is
 authoritative. Refresh choices on a later invocation and handle selection errors.
 
-Until the initial base configuration commits, listing waits on the server.
-An unanswered configuration pull also keeps listing pending. After its answer is
-submitted to the loader, or during a push update, listing can return the previous
-committed registry while the next one loads. A client without configuration-pull
-support can list after its base configuration commits. No document needs to be
-opened to make this happen. See [waiting rules and limits](#waiting-for-base-configuration).
-
-Bundled `fix.useDictionary` selections may already work before initial readiness.
-That command does not wait for an uncommitted custom dictionary name. Listing
-waits for base readiness; do not substitute an empty or client-maintained list.
-If configuration was rejected, send valid settings before requesting a new list.
+Listing and dictionary selection wait for initial base readiness, including
+bundled selections. During later refreshes they use the last committed registry,
+even while a pull reply is outstanding. See
+[waiting rules and limits](#waiting-for-configuration). Do not substitute an empty
+or client-maintained list while the server prepares configuration. If configuration
+was rejected, send valid settings before requesting a new list or selection.
 
 The compact serialized result has a fixed 1 MiB (1,048,576 byte) maximum,
 including metadata, delimiters, quoting and escaping. The JSON-RPC envelope and
@@ -524,6 +543,7 @@ This document registry can contain project-only names and does not list
 bundled choices. Use `fix.listDictionaries` for session selection.
 
 It reports the last committed configuration, including while an update is
-pending. A document with no committed configuration returns `RequestFailed`.
+pending. An open document with no committed configuration waits within the shared
+[queue limits](#waiting-for-configuration).
 The response can contain canonical filesystem paths, but not document or XML
 contents.

@@ -157,9 +157,13 @@ Use `fix.describeOverrides` to inspect committed effective settings and
 their winning sources. It does not reload anything.
 
 The server applies each update as one operation. Existing documents keep
-their previous settings while the update is pending. Requests for a new
-document can return `RequestFailed` until its first valid configuration is
-ready. This affects requests that depend on configuration.
+their previous settings while the update is pending. Configuration-dependent
+requests for a new document wait for its first valid configuration. Base commands
+also wait for initial readiness; after that, they use committed settings during
+refreshes. Waiting is bounded by a shared queue of 64 requests, 1 MiB of logical
+payload, and 5 seconds per request. See the
+[LSP waiting rules](https://github.com/sergluka/venue-reader/wiki/LSP-Reference#waiting-for-configuration) for errors,
+cancellation, and document-change behavior.
 
 The server sends annotation refresh requests only when the client supports them.
 

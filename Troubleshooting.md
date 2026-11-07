@@ -26,14 +26,15 @@ Missing configured XML files, file-access failures, and configuration-request
 failures are fatal. Configuration batches also have a 500 ms deadline.
 Check file paths, permissions, and client responsiveness before restarting.
 
-`fix.describeTag` and `fix.listDictionaries` wait on the server while base
-configuration is pending. Clients do not need to poll or open a document first.
-The shared queue holds up to 64 commands and 1 MiB of accounted payload; each
-command can wait up to 5 seconds. Capacity and deadline errors have distinct
-messages. A rejected configuration requires a valid settings update before a new
-command. Fatal configuration errors can close the connection without delivering
-an error response to a waiting command.
-See [waiting rules and errors](https://github.com/sergluka/venue-reader/wiki/LSP-Reference#waiting-for-base-configuration).
+Configuration-dependent requests wait on the server for initial readiness.
+Clients do not need to poll; document requests require an open document. During
+later updates, ready requests use the last committed settings. The shared queue
+holds up to 64 requests and 1 MiB of logical payload; each request can wait up to
+5 seconds. Capacity and deadline errors have distinct messages. Rejected settings
+fail waiting requests and base commands, while ready document requests keep using
+committed settings. Send a valid settings update to recover. Fatal configuration
+errors can close the connection without delivering a waiting request's response.
+See [waiting rules and errors](https://github.com/sergluka/venue-reader/wiki/LSP-Reference#waiting-for-configuration).
 
 ## Large logs
 
