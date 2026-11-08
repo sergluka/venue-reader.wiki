@@ -118,14 +118,48 @@ Examples use a FIX 4.4 dictionary.
 
 | Form | Meaning | Example |
 | --- | --- | --- |
-| `{35}` | Raw value of `MsgType(35)`. Any numeric tag is accepted. | `35=D` → `D`. |
-| `{35:name}` | Message name for `MsgType(35)`; enum label for other tags, falling back to the raw value. | `35=D` → `NewOrderSingle`; `{54:name}` with `54=1` → `Buy`. |
-| `{52\|???}` | `SendingTime(52)`, or the fallback text when absent or empty. | `52=20261017-12:00:00` → `20261017-12:00:00`; absent or empty → `???`. |
-| `{35:name\|???}` | Combine a format and fallback. | `35=D` → `NewOrderSingle`; absent or empty → `???`. |
-| `{msgName}`, `{sender}`, `{target}` | Aliases for the message name, `SenderCompID(49)`, and `TargetCompID(56)`. | With `35=D`, `49=DEMO_SENDER`, and `56=DEMO_TARGET`: `NewOrderSingle`, `DEMO_SENDER`, and `DEMO_TARGET`. |
-| `{possDup}` | Append `[POSS DUP]` when `PossDupFlag(43)` is `Y`. | `43=Y` → `[POSS DUP]` with a leading space; otherwise, empty text. |
-| `{details}` | Place the available message-specific detail text here. | Logout with `35=5` and `58=Session closed` → `Session closed`. |
+| `{54}` or `{54.value}` | Raw Side(54) value. | Side(54) = 1 → `1`. |
+| `{54.tag}` | Tag number, even when absent. | `54`. |
+| `{54.tagName}` | Dictionary field name. | `Side`. |
+| `{54.valueName}` | Enum label; MsgType(35) uses the message definition. | Side(54) = 1 → `Buy`. |
+| `{54.valueName?:"UNKNOWN"}` | Fallback for missing/empty values or an unlisted closed enum value. | Missing Side(54) → `UNKNOWN`. |
+| `{54?"present":"absent"}` | Test field presence, including an empty value. | Missing Side(54) → `absent`. |
+| `{43="Y"?" [POSS DUP]"}` | Literal marker for active PossDupFlag(43). | PossDupFlag(43) = Y → ` [POSS DUP]`. |
+| `{150 in "F","G"?"trade":"other"}` | Exact membership using raw ExecType(150) values. | ExecType(150) = F → `trade`. |
+| `{msgName}`, `{sender}`, `{target}` | MsgType(35) name, SenderCompID(49) value, TargetCompID(56) value. | `NewOrderSingle`, `DEMO_SENDER`, `DEMO_TARGET`. |
+| `{details}` | Place available built-in details. | Logout Text(58) = Session closed → `Session closed`. |
 | `{{`, `}}` | Literal braces. | `{{35}}` → `{35}`. |
+
+Values, branches and fallbacks accept optional quotes. These forms are equivalent:
+
+```text
+{54=1?{54.valueName?:UNKNOWN}:other}
+{54="1"?"{54.valueName?:\"UNKNOWN\"}":"other"}
+```
+
+Bare branches preserve spaces and can contain nested placeholders/conditions.
+A colon separates branches only at the current brace depth. Quote a whole
+branch when its literal text contains a separator:
+
+```text
+{54=1?"Side: {54.valueName}":other}
+{150 in F,G?trade:other}
+```
+
+Quotes use JSON escaping and do not disable nested placeholders. Bare comparison
+values are trimmed and still compared as strings: `1` differs from `01`. Use
+`""` for an explicit empty value or branch; an omitted else produces no text.
+For literal braces, use `{{`/`}}`; quoted branches also protect delimiters from
+the surrounding expression. Backslashes in bare text are literal.
+
+Fallback is based on resolution, not truthiness: `0` and `N` remain values.
+Without fallback, missing/empty values are empty and unlisted enum values retain
+the raw spelling. If an enum list is unavailable or permits other values, a
+nonempty raw value remains usable even when fallback is provided. No datatype
+or business validation is performed by the formatter.
+
+Set `messageSummary.template` through LSP settings or personal/project TOML;
+modelines cannot set or unset it. Other setting scopes are unchanged.
 
 The default summary includes `SendingTime(52)`, `MsgSeqNum(34)`,
 `SenderCompID(49)`, `TargetCompID(56)`, and `MsgType(35)`. With

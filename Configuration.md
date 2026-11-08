@@ -133,7 +133,8 @@ TOML has no `unset` value. Remove the key instead.
 
 | Settings | Personal TOML / global LSP | Project TOML | Modelines |
 | --- | --- | --- | --- |
-| `hover.*`, `semanticTokens.*`, `inlayHints.*`, `messageSummary.*`, `documentSymbol.*`, `diagnostics.*` | Yes | Yes | Yes |
+| `hover.*`, `semanticTokens.*`, `inlayHints.*`, `messageSummary.*` except `template`, `documentSymbol.*`, `diagnostics.*` | Yes | Yes | Yes |
+| `messageSummary.template` | Yes | Yes | No |
 | `allowDictionaryPath`, `documentLink.url`, `overrides.*`, `limits.*` | Yes | No | No |
 | `defaultApplVerID` | Yes | Yes | Yes |
 | `dictionaries[]` | Yes | Yes | No |

@@ -27,6 +27,7 @@ Other values use a known enum label first, then the dictionary's datatype.
 | `money` | Amount and price-offset values. |
 | `timestamp` | Date and time values. |
 | `group` | An overlay spanning a repeating-group entry. |
+| `flag` | Active PossDupFlag(43) = Y. |
 
 Custom types need client/theme mappings. Do not assume that a theme's standard
 numeric or string styling will automatically apply to them.
@@ -44,6 +45,7 @@ numeric or string styling will automatically apply to them.
 | `group1a`, `group1b` | First nesting level, alternating by entry. |
 | `group2a`, `group2b` | Second nesting level. |
 | `group3a`, `group3b` | Third and deeper nesting levels. |
+| `peer1`, `peer2` | SenderCompID(49) and TargetCompID(56), ordered lexicographically within a pair. Missing/equal endpoints have neither modifier. |
 
 Every modifier except `deprecated` is custom. Group fields carry their
 entry's modifier on both tag and value tokens. Whole-entry `group` overlays
@@ -61,3 +63,27 @@ message. Full/delta requests cover a bounded prefix, controlled by
 `limits.semanticTokensFullLines`. A range-only client may not provide
 whole-file minimap coloring. `semanticTokens.enabled = false` disables token
 output without reconnecting.
+
+## Summary metadata
+
+A client can advertise `capabilities.experimental.venueReader.summaryTokens = 1`
+and request `messageSummary.semanticTokens = true`. Summary inlay hints then
+include `data.tokens`, aligned with standard `label` parts. Each entry is
+`[typeCode, modifierMask]` or `null` for base styling. Modifier bits follow the
+advertised legend; the extension does not add requests or resolve calls.
+
+| Code | Type | Code | Type |
+| --- | --- | --- | --- |
+| F | property | E | enumMember |
+| N | number | P | price |
+| Q | quantity | M | money |
+| S | string | K | keyword |
+| U | namespace | C | comment |
+| T | timestamp | G | group |
+| B | flag | | |
+
+Source tokens and summary values share classification. Tag selectors use
+property; literals and fallback text use base styling. Literal markers under
+exact positive PossDupFlag(43) = Y conditions use flag, including singleton
+`in "Y"`. CodeLens stays plain text. Peer colors identify the pair consistently
+when direction reverses; they do not identify a local endpoint or a FIX session.

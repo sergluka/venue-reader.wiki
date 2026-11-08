@@ -59,10 +59,12 @@ enabled = true
 [messageSummary]
 # Enable summaries through the channels selected below.
 enabled = true
-# Field placeholders use tag numbers; | supplies fallback text.
-template = "{52|???}: {34|???}: {49|???}=>{56|???} | {35:name|???}{possDup}"
+# Field placeholders use dot selectors and quoted ?: fallbacks.
+template = '{52?:???}: {34?:???}: {sender?:???}=>{target?:???} | {msgName?:???}{43=Y? [POSS DUP]}'
 # Add available details for supported message types.
 details = true
+# Supply semantic metadata to clients advertising summaryTokens support.
+semanticTokens = false
 
 [messageSummary.channels]
 # Show summaries above message lines, up to the codeLensLines limit.
@@ -76,7 +78,7 @@ enabled = true
 # Choose messages, fields, or full. Full includes nested repeating groups.
 depth = "full"
 # Set the title of each message in the outline.
-template = "#{34} {49}→{56} {35:name} ({35})"
+template = "#{34} {49}→{56} {35.valueName} ({35})"
 
 [documentLink]
 # HTTP(S) reference URL; an empty string removes links from hover and hints.
@@ -156,14 +158,15 @@ See the [configuration guide](https://github.com/sergluka/venue-reader/wiki/Conf
   },
   "messageSummary": {
     "enabled": true,
-    "template": "{52|???}: {34|???}: {49|???}=>{56|???} | {35:name|???}{possDup}",
+    "template": "{52?:???}: {34?:???}: {sender?:???}=>{target?:???} | {msgName?:???}{43=Y? [POSS DUP]}",
     "details": true,
+    "semanticTokens": false,
     "channels": { "codeLens": true, "inlayHints": false }
   },
   "documentSymbol": {
     "enabled": true,
     "depth": "full",
-    "template": "#{34} {49}→{56} {35:name} ({35})"
+    "template": "#{34} {49}→{56} {35.valueName} ({35})"
   },
   "documentLink": {
     "url": "https://www.onixs.biz/fix-dictionary/{version}/tagNum_{tag}.html"
