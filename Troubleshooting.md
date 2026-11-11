@@ -48,7 +48,11 @@ under [Configuration](https://github.com/sergluka/venue-reader/wiki/Configuratio
   `limits.semanticTokensFullLines` lines. Range-capable clients can request
   other portions of the document.
 - The outline reduces detail when its symbol budget is exhausted, then
-  truncates message entries with a marker indicating how many remain.
+  truncates message entries. A text marker explains omitted fields/groups and/or
+  messages. It counts inside the cap and may replace the final message root;
+  normal picker filtering can hide it. Partial-result support changes delivery,
+  not the item cap. Queued output is unbounded, so a slow reader can still use
+  substantial memory; one large message can exceed normal batching targets.
 - Diagnostics are capped, with a final entry reporting omitted diagnostics.
   More severe findings take priority; within one severity, findings earlier
   in line order are kept first.

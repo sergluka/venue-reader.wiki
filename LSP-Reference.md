@@ -20,7 +20,7 @@
 
 The server negotiates UTF-8 positions when supported and otherwise uses
 UTF-16. It supports the standard initialization/shutdown lifecycle,
-`$/cancelRequest`, `$/setTrace`, and diagnostic work-done progress.
+`$/cancelRequest`, `$/setTrace`, and diagnostic/document-symbol work-done progress.
 It requests inlay-hint, code-lens, and semantic-token refreshes only when
 supported by the client.
 
@@ -28,6 +28,59 @@ There is no completion, formatting, rename, definition/reference navigation,
 pull diagnostics, or `source.fixAll`. Despite the `documentLink.url`
 setting name, `textDocument/documentLink` is not a capability: reference
 links are embedded in hover and hint content.
+
+## Document symbols
+
+`textDocument/documentSymbol` requires the client's
+`hierarchicalDocumentSymbolSupport` capability. The server advertises
+`documentSymbolProvider: { workDoneProgress: true }`.
+
+A `partialResultToken` requests incremental arrays of complete message-root
+subtrees in document order. Every result item is then sent through `$/progress`
+with that token; the final successful result is an empty array. Without that
+token, the server returns one final array. Result and work-done tokens must be
+separate.
+
+With a `workDoneToken`, the server begins progress when the job is queued,
+reports waiting while it remains queued, and ends progress on every terminal
+path. Classification of the captured lines fills the first 10 percent. The
+build of the answered message roots fills the remainder, in proportion to the
+roots built. The percentage measures generation, not elapsed time, received
+symbols or exhaustive coverage. Work-done end does not terminate the
+request; the final response does.
+
+One dedicated worker enumerates immutable snapshots. It reads valid line
+analyses without populating cache slots or refreshing eviction marks, and uses
+transient analysis on misses. The initial classification pass reserves the
+item budget for message roots before allocating children.
+
+The request-wide recursive `limits.documentSymbolItems` cap includes the human
+truncation marker. Marker names are:
+
+- `… N more messages` for omitted message roots;
+- `… Some fields/groups omitted` for omitted children;
+- `… N more messages; some fields/groups omitted` for both.
+
+Its zero-width range points at the first affected physical line. If a necessary
+marker cannot fit, it replaces the last otherwise returned root and its whole
+subtree; that root counts as omitted. Earlier children are not redistributed.
+Complete results exactly at the cap need no marker. The marker is an ordinary
+symbol subject to search, kind filters and sorting. There is no separate
+completeness notification, and absence of a visible marker is not proof of
+exhaustive coverage.
+
+Normal batches target 256 recursive items or 64 KiB, with a 20 ms active-work
+flush target checked at root boundaries. The first safe root is flushed after
+classification. An indivisible larger root is sent alone, with no new total or
+single-root byte ceiling. Prepared-job/output queues are unbounded; a slow
+consumer can accumulate queued data. These are batching targets, not strict
+memory or latency bounds.
+
+Explicit cancellation returns `RequestCancelled` (-32800). An edit, close or
+reopen after a snapshot job starts returns `ContentModified` (-32801), for both
+token and final-only requests. Clients must discard partial results after a
+non-cancellation error. Requests still waiting for initial configuration retain
+their existing deferred behavior, including an empty outline after close.
 
 ## Quick-fix requests
 

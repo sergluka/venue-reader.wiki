@@ -69,6 +69,13 @@ field, group, or group entry navigates to its location in the log.
 `documentSymbol.depth` controls the detail: `messages` shows message titles,
 `fields` adds fields, and `full` nests repeating groups and their entries.
 
+Clients supporting LSP partial results can display whole message subtrees before
+the final response; ordinary outline commands still receive a final array.
+Enumeration reuses cached line analyses without growing the analysis cache.
+The configured item limit can omit fields/groups or messages. A trailing text
+symbol explains omission and follows normal picker filtering and sorting.
+See the [protocol rules](https://github.com/sergluka/venue-reader/wiki/LSP-Reference#document-symbols).
+
 With `documentSymbol.depth = "full"` and
 `documentSymbol.template = "{msgName} ({35})"`, a synthetic FIX 4.4
 `NewOrderSingle` excerpt with two parties and one nested party sub-ID produces:
