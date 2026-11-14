@@ -88,7 +88,10 @@ visible output there — an accepted limitation.
 
 ### Neovim
 
-TODO: Complete the Neovim compatibility notes.
+On Neovim **0.12.2 and 0.12.5**, an action requested for the initial state of a
+document can apply stale edits if the buffer changes before selection. If the
+buffer changes while the action menu is open, dismiss it and request actions
+again. See the plugin's [native help](https://github.com/sergluka/venue-reader.nvim/blob/master/doc/venue-reader.txt).
 
 Summary lenses are display-only. Neovim 0.12.0 and 0.12.6 were recorded as
 warning when native CodeLens run selects a summary, whose command identifier
