@@ -34,8 +34,32 @@ exclude log prefixes and trailing non-field text. A fragment without
 expected values or guess a protocol version.
 A quick fix corrects or inserts both dependent values together, preserves the
 line's separator, and uses a versioned edit. It never inserts `BeginString(8)`.
+If the first parsed `CheckSum(10)` precedes the first parsed `BeginString(8)`,
+neither quickfix nor fix-all repairs that line. Diagnostics remain visible, and
+fix-all can still repair other eligible lines in the document.
 `diagnostics.rules.integrity` controls all three codes. Disabling diagnostics
-or the integrity rule disables its presence checks, value checks, and quick fix.
+or the integrity rule disables its presence checks, value checks, and repairs
+in both quickfix and fix-all.
+
+## Fix all repairable issues
+
+The `source.fixAll` action applies all eligible repairs from enabled rules across
+an open document. It shares the repair registry with individual quick fixes.
+Integrity is the only current repair provider: both actions correct or insert
+`BodyLength(9)` and `CheckSum(10)` under the conditions above. Other findings remain
+visible; fix-all does not guess message identity, business values or dictionaries,
+and does not remove duplicate tags.
+
+Changing diagnostic severity does not change repair eligibility. Diagnostic
+publication caps do not reduce the repair scan. A disabled rule cannot run as a
+dependency of another repair; a repair that needs that dependency is ineligible.
+Independent eligible repairs can still proceed. A composition failure returns
+an error instead of a partial set of edits.
+
+Fix-all returns one versioned document edit, or no action when no eligible change
+exists. The client applies the edit. See the
+[LSP request contract](https://github.com/sergluka/venue-reader/wiki/LSP-Reference#code-action-requests)
+for explicit source selection, cancellation and range behavior.
 
 ## Unknown fields and messages
 

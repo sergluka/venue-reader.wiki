@@ -86,7 +86,7 @@ template = "#{34} {49}→{56} {35.valueName} ({35})"
 url = "https://www.onixs.biz/fix-dictionary/{version}/tagNum_{tag}.html"
 
 [diagnostics]
-# Control FIX diagnostics and integrity quick fixes. Config errors remain visible.
+# Control FIX diagnostics and all repair actions. Config errors remain visible.
 enabled = true
 
 # Each rule can be disabled or use severity error, warning, info, or hint.
@@ -120,7 +120,8 @@ severity = "info"
 dictionaryBytes = 16777216
 # Maximum diagnostics per document.
 diagnosticsPerDocument = 10000
-# Maximum lines per request for inlay hints, range semantic tokens and code actions.
+# Maximum lines per request for inlay hints, range semantic tokens and range quickfixes.
+# Whole-document source.fixAll ignores this limit.
 # fix.decode adds inclusive row counts from all ranges, including overlaps.
 # Selection expansion counts distinct cursor lines.
 rangeLines = 2000

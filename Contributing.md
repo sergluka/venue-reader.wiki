@@ -28,6 +28,37 @@ responses where practical. Update the affected README/wiki documentation.
 Use single-line Conventional Commit messages, such as `fix: describe the fix`
 or `feat: describe the feature`. Release notes are generated from commit messages.
 
+## Add a diagnostic or repair
+
+Every rule and typed diagnostic cause must declare whether it has a safe
+automatic repair or needs user judgment, with a reason. Keep cause classification
+exhaustive, including version-resolution causes; do not add a default that hides
+new findings. Keep typed causes local to their rules and emit `Diag.kind` with
+an explicit `DiagnosticKind { code, fixability }`. Codes and judgment reasons may
+be static or owned strings; new kinds require no shared enum variant. Keep `Rule`
+object-safe and public codes stable. Classify `ResolutionIssue` exhaustively in
+the rule that reports it.
+
+Register safe providers through the shared rule contract. Range quickfix and
+source.fixAll then include them automatically; do not add a separate handler
+allowlist or fix-all opt-in. Specify original-input eligibility, dependencies
+and progress toward completion. A successful parse after editing is not enough
+to prove that the edit preserves meaning. Disabled rules cannot be run indirectly
+as dependencies and do not disable other repairs. With integrity disabled, body
+repairs leave BodyLength(9) and CheckSum(10) untouched, even if their values become
+stale. Body edits require every enabled finalizer to remain eligible before
+and after composition, including missing or already incorrect envelope fields.
+
+Each contributing provider must reduce its own automatic findings in its round;
+once it contributes, its remaining count must never increase. Untouched providers
+may gain newly exposed findings. This permits dependency chains while proving
+termination without a round limit. `Provider::claims` identifies the original
+occurrences an action may claim as repaired.
+
+Add aggregate-repair coverage for every provider, including eligible and
+ineligible inputs, disabled dependencies and a second request after applying the
+edit. Check that new providers need no changes to the fix-all handler.
+
 ## Run the checks
 
 From the server checkout:

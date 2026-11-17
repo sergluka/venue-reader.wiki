@@ -58,16 +58,24 @@ under [Configuration](https://github.com/sergluka/venue-reader/wiki/Configuratio
   in line order are kept first.
 
 Features depend on the client's advertised capabilities. In particular, a
-hierarchical outline requires hierarchical document-symbol support; quick
-fixes require versioned document edits. Custom token colors depend on the
-editor's theme configuration.
+hierarchical outline requires hierarchical document-symbol support. Quickfix
+and fix-all require both code-action literals and versioned document edits
+(`workspace.workspaceEdit.documentChanges`). Fix-all in the ordinary menu also
+needs code-action `dataSupport` and resolve support for `edit`; otherwise a client
+with disabled-action support can show why it is unavailable. Custom token colors
+depend on the editor's theme configuration.
 
 ### Range requests
 
 Above `limits.rangeLines`, inlay hints and range semantic tokens return no data.
-Explicitly requested code actions and `fix.decode` fail instead of returning
-partial results. Automatic code-action requests return no actions. Selection
-expansion still answers every cursor, but returns whole-line ranges only.
+Invoked range quickfix requests and `fix.decode` fail instead of returning
+partial results. The range limit also applies to mixed quickfix/fix-all requests;
+it does not apply to source-only fix-all requests. Automatic range quickfix
+requests return no range quickfixes above the limit. If repair construction fails,
+an automatic request drops its range quickfixes and logs the reason through
+`window/logMessage`; an independently discovered fix-all remains available.
+Check the client's server log. Selection expansion still answers every cursor,
+but returns whole-line ranges only.
 
 `fix.decode` also rejects answers above `limits.decodeResultBytes`, including
 result metadata and JSON escaping. The response includes the version of the
@@ -104,9 +112,13 @@ TODO: Add VS Code compatibility notes.
 
 ### All editors
 
-For missing quick fixes, check both client capabilities and the request shape.
-Automatic requests need `context.only` to include `quickfix`; manual requests
-may omit it. See [quick-fix requests](https://github.com/sergluka/venue-reader/wiki/LSP-Reference#quick-fix-requests).
+For missing actions, check the client's capabilities and `context.only` filter.
+Omitting `only` discovers all applicable implemented kinds. Fix-all is calculated
+on selection through `codeAction/resolve` when the client supports lazy edits.
+Clients without that support can explicitly request `source.fixAll` or `source`
+with an invoked request to calculate it eagerly. Automatic requests never use
+that eager fallback. See
+[code-action requests](https://github.com/sergluka/venue-reader/wiki/LSP-Reference#code-action-requests).
 
 Use synthetic messages when reporting a problem. Do not share private logs.
 Debug and trace logs can also contain protocol payloads; see

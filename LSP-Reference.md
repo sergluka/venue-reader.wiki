@@ -10,7 +10,7 @@
 | `textDocument/codeLens`, `codeLens/resolve` | Message-summary titles. Disabled if the client explicitly cannot resolve the `command` property. |
 | `textDocument/selectionRange` | Structural selection expansion. |
 | `textDocument/documentSymbol` | Nested outline; requires `hierarchicalDocumentSymbolSupport`. |
-| `textDocument/codeAction` | Integrity quick fixes; requires code-action literals and `workspaceEdit.documentChanges`. |
+| `textDocument/codeAction`, `codeAction/resolve` | Range quick fixes and whole-document `source.fixAll`; requires code-action literals and `workspaceEdit.documentChanges`. Lazy edits also require `dataSupport` and resolve support for `edit`. |
 | `textDocument/semanticTokens/range` | Advertised when the client declares range requests. |
 | `textDocument/semanticTokens/full`, `textDocument/semanticTokens/full/delta` | Advertised instead of range mode when range requests are not declared. |
 | `textDocument/publishDiagnostics` | Server-pushed diagnostics. |
@@ -20,12 +20,13 @@
 
 The server negotiates UTF-8 positions when supported and otherwise uses
 UTF-16. It supports the standard initialization/shutdown lifecycle,
-`$/cancelRequest`, `$/setTrace`, and diagnostic/document-symbol work-done progress.
+`$/cancelRequest`, `$/setTrace`, and work-done progress for diagnostics, document
+symbols and eagerly calculated fix-all requests.
 It requests inlay-hint, code-lens, and semantic-token refreshes only when
 supported by the client.
 
 There is no completion, formatting, rename, definition/reference navigation,
-pull diagnostics, or `source.fixAll`. Despite the `documentLink.url`
+or pull diagnostics. Despite the `documentLink.url`
 setting name, `textDocument/documentLink` is not a capability: reference
 links are embedded in hover and hint content.
 
@@ -82,16 +83,106 @@ token and final-only requests. Clients must discard partial results after a
 non-cancellation error. Requests still waiting for initial configuration retain
 their existing deferred behavior, including an empty outline after close.
 
-## Quick-fix requests
+## Code-action requests
 
-Integrity quick fixes require code-action literals and versioned document
-edits (`workspaceEdit.documentChanges`). Automatic requests must explicitly
-include `quickfix` in `context.only`. Manually invoked requests may omit
-`context.only`. A request that asks only for another action kind returns no
-quick fixes.
+The server advertises `quickfix` and `source.fixAll` when the client supports
+code-action literals and versioned document edits
+(`workspace.workspaceEdit.documentChanges`). Both use the same enabled repair
+providers. Integrity is the only current provider. See
+[Diagnostics](https://github.com/sergluka/venue-reader/wiki/Diagnostics) for eligibility.
 
-See [Diagnostics](https://github.com/sergluka/venue-reader/wiki/Diagnostics) for repair conditions and
-[Settings reference](https://github.com/sergluka/venue-reader/wiki/Configuration-Reference) for range limits.
+`context.only` filters the available kinds:
+
+| `context.only` | Response scope |
+| --- | --- |
+| Omitted | All applicable implemented kinds: range quick fixes and fix-all. |
+| `["quickfix"]` | Individual quick fixes in the requested range. |
+| `["source.fixAll"]` or `["source"]` | At most one whole-document fix-all action. |
+| `["quickfix", "source.fixAll"]` or `[""]` | Range quick fixes and at most one whole-document action. |
+| `[]` or unrelated kinds | No actions. |
+
+Kind matching is hierarchical: a parent includes its descendants. An unsupported
+child such as `source.fixAll.other` does not select `source.fixAll`.
+Both invoked and automatic requests can discover fix-all. Automatic requests
+never start an eager whole-document scan.
+
+With `textDocument.codeAction.dataSupport: true` and resolve support for `edit`,
+the server advertises `codeActionProvider.resolveProvider: true`. Discovery returns
+fix-all with its title, kind and opaque `data`, without calculating document edits.
+The client sends that action to `codeAction/resolve` when selected. Resolution
+preserves the action's properties and adds one versioned `TextDocumentEdit`.
+Fix-all combines repairs into one `TextEdit` spanning the first through last
+changed bytes, preserving intervening text and exact line endings. This avoids
+thousands of client buffer mutations. Range quickfixes retain compact,
+non-overlapping edits. Repaired lines and text copied into the enclosing edit
+must be valid UTF-8; invalid text fails the action without partial edits.
+The calculation runs on the background worker.
+The server does not apply the edits itself or return a command to apply them.
+
+Discovery checks whether any safe repair provider is enabled, without scanning
+for individual findings. If none is enabled, it returns a disabled action with
+a reason when the client supports disabled actions, otherwise omits it. An enabled
+lazy action can resolve to an empty edit when no line needs an eligible repair.
+
+Clients without lazy-edit support receive a disabled fix-all with a reason in
+ordinary discovery when they support disabled actions; otherwise fix-all is
+omitted there. An explicit source-kind request with `Invoked` or no `triggerKind`
+retains eager background calculation for these clients. An automatic request does
+not use that fallback. An eager scan with no eligible changes returns no fix-all.
+
+A mixed response contains separate individual actions and the aggregate action,
+each independently applicable. Each range quickfix combines all eligible repairs
+for one line and claims only its original repairable diagnostics; there is no
+competing integrity quickfix for that same line. Every range quickfix includes
+`isPreferred: true`; the server does not gate this field on the client's
+`isPreferredSupport` capability.
+
+If range repair construction fails, an automatic request discards its range
+quickfixes and reports the reason through `window/logMessage`. An independently
+discovered fix-all remains available; no partial range repair is returned.
+Explicitly invoked requests still return `RequestFailed`; cancellation retains
+its error response.
+
+Fix-all computes from the document snapshot, ignoring the supplied diagnostic
+list and diagnostic publication caps. It covers the whole document regardless of
+`range` or `limits.rangeLines`. That range limit still applies to individual
+quickfix collection, including mixed discovery requests; an oversized invoked
+range makes the mixed request fail. The scan reuses cached analyses without
+refreshing eviction marks and analyzes uncached or modified text transiently,
+without populating the line cache. Output memory grows with the resulting edits;
+there are no repair-specific byte, count or round limits, or automatic repair timeout.
+
+Disabling a rule suppresses only its own checks and repairs. Other enabled repairs
+can still run. With integrity disabled, body repairs leave BodyLength(9) and
+CheckSum(10) untouched, even if their values become stale.
+
+Cancellation returns `RequestCancelled` (-32800). Fix-all data identifies the
+document version, open/close lifetime and repair configuration. Resolving an
+action after an edit, close/reopen or relevant configuration change returns
+`ContentModified` (-32801). Relevant configuration includes the analysis context,
+diagnostic rule settings and dictionary names. Unchanged refreshes, rendering-only
+changes and changes to `limits.rangeLines` leave a discovered fix-all valid.
+Malformed action data returns `InvalidParams` (-32602).
+
+The same document and configuration checks invalidate queued or running repair
+calculations. Changing `limits.rangeLines` invalidates eager mixed requests that
+also collect quickfixes, but not source-only calculations or resolution. Composition
+failures return an error; full-document repair errors include the one-based line
+number. Repair composition uses UTF-8 text and cannot split Unicode characters.
+Composition failures return no partial edit or partial mixed response. After
+an edit is delivered, the client enforces its document version; later
+configuration-only changes cannot revoke it.
+
+Code-action options advertise `workDoneProgress: true`. Eager requests use their
+`workDoneToken` when supplied. Otherwise, including `codeAction/resolve`, the
+server creates a token when the client supports `window.workDoneProgress`.
+Calculation starts without waiting for token creation; progress notifications
+start only after the client accepts it. Progress covers queued and calculating
+work, ends on completion or failure, and supports `window/workDoneProgress/cancel`.
+Resolution never reuses the discovery request's token. Applying the resulting
+edit is the client's responsibility and is outside server progress.
+`partialResultToken` does not stream edit fragments: actions and resolved edits
+are returned only in the final response.
 
 ## Custom commands
 
@@ -321,14 +412,17 @@ these limits receive errors rather than unlimited buffering.
 | `InvalidParams` (-32602) | Invalid arguments; configuration-independent validation precedes waiting. |
 | `RequestFailed` (-32803) | Rejected configuration, queue capacity exceeded, waiting deadline reached, or shutdown. |
 | `RequestCancelled` (-32800) | The client cancelled the waiting request. |
-| `ContentModified` (-32801) | A waiting position/range request no longer matches the document text, or a code lens is stale. |
+| `ContentModified` (-32801) | A waiting position/range request no longer matches the text, a code lens or fix-all action is stale, or the document of a waiting source-action request changed, closed or reopened. |
 
 On edits, waiting position/range requests fail rather than apply old positions to
-new text. Whole-document requests can use the current version of the same document
-lifetime. Resolve requests preserve their stale-item behavior: an outdated inlay
-hint returns unchanged, while a stale code lens fails. Closing or reopening a
-document completes old requests with their method's closed-document result;
-they never run against the replacement document.
+new text. Waiting source fix-all requests also return `ContentModified` after an
+edit, close or reopen, including reopening at the same numeric version. This
+applies to source-only and mixed requests. Other whole-document requests, such as
+document symbols, can use the current version of the same document lifetime.
+Resolve requests preserve their stale-item behavior: an outdated inlay hint
+returns unchanged, while a stale code lens or fix-all action fails. Other requests retain their
+method's closed-document result after close or reopen; no waiting request runs
+against a replacement document.
 
 Rejected configuration fails queued requests and base commands with
 `configuration is not ready; send a valid configuration update`. Ready document
