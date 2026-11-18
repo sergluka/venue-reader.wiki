@@ -1,11 +1,14 @@
 """Check local documentation links and wiki layout from either checkout."""
 
+import argparse
 import os
 import re
 import subprocess
 import sys
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
+
+from checkout_paths import Checkouts
 
 WIKI = Path(__file__).resolve().parents[1]
 SERVER = WIKI.parent / "venue-reader"
@@ -151,4 +154,14 @@ def check():
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--server", default=os.environ.get("VENUE_READER_DOC_SERVER"))
+    parser.add_argument("--wiki", default=os.environ.get("VENUE_READER_DOC_WIKI"))
+    arguments = parser.parse_args()
+    try:
+        checkouts = Checkouts(WIKI)
+        WIKI = checkouts.select("venue-reader.wiki", "Home.md", arguments.wiki)
+        SERVER = checkouts.select("venue-reader", "Cargo.toml", arguments.server)
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        parser.exit(1, f"ERROR: {error}\n")
     sys.exit(check())

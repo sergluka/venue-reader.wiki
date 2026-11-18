@@ -5,6 +5,9 @@ use venue_reader::config::Config;
 use venue_reader::overrides::{modeline, parse_client, project};
 
 fn wiki_root() -> std::path::PathBuf {
+    if let Some(directory) = std::env::var_os("VENUE_READER_DOC_WIKI") {
+        return directory.into();
+    }
     Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
         .expect("wiki tests directory")
@@ -17,10 +20,15 @@ fn page(name: &str) -> String {
 }
 
 fn readme() -> String {
-    let path = wiki_root()
-        .parent()
-        .expect("sibling checkout directory")
-        .join("venue-reader/README.md");
+    let server = std::env::var_os("VENUE_READER_DOC_SERVER")
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(|| {
+            wiki_root()
+                .parent()
+                .expect("sibling checkout directory")
+                .join("venue-reader")
+        });
+    let path = server.join("README.md");
     std::fs::read_to_string(&path)
         .unwrap_or_else(|error| panic!("cannot read {}: {error}", path.display()))
 }

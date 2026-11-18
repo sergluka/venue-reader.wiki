@@ -96,15 +96,33 @@ Generated workflows must not be edited by hand.
 
 ## Check documentation changes
 
-Keep the `venue-reader` and `venue-reader.wiki` checkouts next to each other.
-Run these commands from the server checkout:
+Run these commands from the wiki checkout:
 
 ```sh
-cargo test --manifest-path ../venue-reader.wiki/tests/Cargo.toml --locked
-python3 ../venue-reader.wiki/tools/check_docs.py
-cargo fmt --manifest-path ../venue-reader.wiki/tests/Cargo.toml --check
-cargo clippy --manifest-path ../venue-reader.wiki/tests/Cargo.toml --locked --all-targets -- -D warnings
+python3 -m unittest discover -s tools
+python3 tools/check_docs.py
+python3 tools/check_docs_tests.py test --locked
+python3 tools/check_docs_tests.py fmt --check
+python3 tools/check_docs_tests.py clippy --locked --all-targets -- -D warnings
 ```
+
+The tools select an adjacent `venue-reader` checkout. Use `--server /path/to/server`
+or `VENUE_READER_DOC_SERVER` to select a different checkout. `--wiki` or
+`VENUE_READER_DOC_WIKI` can select the documentation checkout. Command-line
+options take precedence over environment variables.
+
+For a workspace with `repos/` and `workspaces/<task>/`, selection is explicit
+override, then the selected feature checkout, then `repos/`. Feature context
+comes from the current directory when inside `workspaces/<task>/`, otherwise
+from the script checkout. A present but invalid selection is an error; it does
+not fall back. Both tools print the selected paths. No dependency worktree or
+symlink is needed.
+
+The Cargo runner uses a temporary manifest and a copy of `tests/Cargo.lock`.
+It reads the original test sources and selected wiki pages, and keeps build
+output under `tests/target/` unless `CARGO_TARGET_DIR` is set. The checked-in
+manifest and lockfile are not rewritten. If dependencies change, update the
+checked-in lockfile before running locked checks.
 
 The Rust tests validate documentation examples against the server's configuration
 parsers and defaults. The Python checker validates local links, anchors,

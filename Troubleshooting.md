@@ -85,21 +85,38 @@ See [decode arguments and limits](https://github.com/sergluka/venue-reader/wiki/
 
 ## Editor limitations
 
+The [compatibility matrix](https://github.com/sergluka/venue-reader/wiki/Editor-Compatibility)
+is the source for current support statuses and tested editor versions. This
+section explains limitations and workarounds; older observations apply only
+to their named versions.
+
 ### Helix
 
-The project has recorded a Helix compatibility limitation: unavailable code
-lens and clipped line-start inlay summaries, while tag and enum hints remained
-usable. Recheck summary display against the installed Helix version; the server
-has no editor-specific workaround. Helix 25.07 also discards the result of a
-`workspace/executeCommand`, so `fix.decode` and `fix.describeTag` have no
-visible output there — an accepted limitation.
+The current matrix links runtime and source evidence for summary display and
+custom command results. A workspace command can reach the server without giving
+the editor a way to display the returned text. Hover remains a way to inspect a
+field that exists in the document; it does not replace arbitrary-tag lookup or
+decoded yank.
+
+For line-start summaries, enable the server's inlay-hint channel and the editor's
+inlay-hint display. Long hints consume horizontal space. Check the editor's hint
+length limit and window width before treating clipped text as missing server data.
+The server has no editor-specific rendering workaround.
+
+The Helix quick-fix smoke check applied the edit but also logged
+`codeAction/resolve requires a fix-all action returned by this server`.
+The client attempted to resolve an action that already carried its edit, then
+used that edit. Check the resulting text and diagnostics; the resolve error alone
+does not mean that the quick fix was unapplied. The whole-document `Fix all`
+path resolves the server's deferred action normally.
 
 ### Neovim
 
 On Neovim **0.12.2 and 0.12.5**, an action requested for the initial state of a
 document can apply stale edits if the buffer changes before selection. If the
 buffer changes while the action menu is open, dismiss it and request actions
-again. See the plugin's [native help](https://github.com/sergluka/venue-reader.nvim/blob/master/doc/venue-reader.txt).
+again. This initial-version limitation is separate from positive-version stale
+edit rejection; a passing positive-version test does not prove the initial case.
 
 Summary lenses are display-only. Neovim 0.12.0 and 0.12.6 were recorded as
 warning when native CodeLens run selects a summary, whose command identifier
@@ -108,7 +125,7 @@ they are not a guarantee about every current client release.
 
 ### VS Code
 
-TODO: Add VS Code compatibility notes.
+The compatibility matrix intentionally leaves all VSCode cells as `TODO`.
 
 ### All editors
 

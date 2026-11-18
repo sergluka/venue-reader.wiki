@@ -2,6 +2,10 @@
 
 [Home](https://github.com/sergluka/venue-reader/wiki/Home)
 
+For user-facing functions and their native or plugin access paths, see
+[Editor compatibility](https://github.com/sergluka/venue-reader/wiki/Editor-Compatibility).
+This page defines the protocol contract; client support is recorded in that matrix.
+
 | Method | Function / requirement |
 | --- | --- |
 | `textDocument/didOpen`, `didChange`, `didClose` | Incremental document synchronization. |
@@ -357,6 +361,9 @@ No document is involved, so the command works with none open: a client may
 start the server, send `initialize` and `initialized`, and ask. In Neovim,
 `vim.lsp.start(config, { attach = false })` starts such a client and
 `client:exec_cmd()` sends the command.
+Displaying its return value requires a callback or adapter. Native hover answers
+for a field under the cursor, not an arbitrary tag without a document. See
+[tag-reference access](https://github.com/sergluka/venue-reader/wiki/Editor-Compatibility#message-inspection).
 
 The command names no version, because the question is what a tag means rather
 than whether some version has it. FIXT 1.1 answers for a transport field: one

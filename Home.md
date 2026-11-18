@@ -14,6 +14,7 @@ The project is evolving; its features and settings may change.
 
 - [Running the server](https://github.com/sergluka/venue-reader/wiki/Running-the-Server)
 - [Inspecting logs](https://github.com/sergluka/venue-reader/wiki/Inspecting-Logs)
+- [Editor compatibility](https://github.com/sergluka/venue-reader/wiki/Editor-Compatibility)
 
 **Configuration**
 
