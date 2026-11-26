@@ -29,6 +29,11 @@ symbols and eagerly calculated fix-all requests.
 It requests inlay-hint, code-lens, and semantic-token refreshes only when
 supported by the client.
 
+When only range semantic tokens are advertised, a full or delta request
+succeeds with JSON `null`. Advertised range, full and delta requests use the
+same source-byte budget. See the
+[semantic token request limits](https://github.com/sergluka/venue-reader/wiki/Semantic-Tokens#request-limits).
+
 There is no completion, formatting, rename, definition/reference navigation,
 or pull diagnostics. Despite the `documentLink.url`
 setting name, `textDocument/documentLink` is not a capability: reference
@@ -164,7 +169,7 @@ Cancellation returns `RequestCancelled` (-32800). Fix-all data identifies the
 document version, open/close lifetime and repair configuration. Resolving an
 action after an edit, close/reopen or relevant configuration change returns
 `ContentModified` (-32801). Relevant configuration includes the analysis context,
-diagnostic rule settings and dictionary names. Unchanged refreshes, rendering-only
+`limits.lineBytes`, `limits.fieldsPerLine`, diagnostic rule settings and dictionary names. Unchanged refreshes, rendering-only
 changes and changes to `limits.rangeLines` leave a discovered fix-all valid.
 Malformed action data returns `InvalidParams` (-32602).
 
@@ -263,11 +268,11 @@ Response:
 
 `rangeIndex` is the zero-based input index. Results keep request order;
 overlapping and duplicate ranges repeat output. Within each result, `lines`
-uses ascending zero-based physical source rows. Blank, non-message, and
-separator-only selections have `text: ""`; no row is omitted. An empty range
-selects the field under the cursor. Clients can display the returned row text
-or filter empty strings and join the remaining text when row attribution is
-not needed.
+includes every selected physical row in ascending order with its zero-based row
+number. Blank, non-message and separator-only selections have `text: ""`, as do
+lines over `limits.lineBytes` or `limits.fieldsPerLine`. An empty range selects
+the field under the cursor. Clients can display the returned row text or filter
+empty strings and join the remaining text when row attribution is not needed.
 
 Multiline ranges include both endpoint rows. For example, `(0,0)..(1,0)` has
 an entry for row 1 with empty text because the half-open selection touches none

@@ -116,6 +116,11 @@ enabled = true
 severity = "info"
 
 [limits]
+# Inclusive physical line size in bytes (default: 50 MiB, about 52.43 MB).
+# Includes log prefixes and excludes the line ending.
+lineBytes = 52428800
+# Inclusive FIX field count per line, including repeats, empty values and envelope fields.
+fieldsPerLine = 1000000
 # Maximum allowed size of each external XML dictionary, in bytes (16 MiB).
 dictionaryBytes = 16777216
 # Maximum diagnostics per document.
@@ -132,7 +137,9 @@ decodeResultBytes = 8388608
 codeLensLines = 20000
 # Outline symbol budget, including fields, groups, and a truncation marker.
 documentSymbolItems = 50000
-# Full/delta semantic tokens cover this many lines from the document start.
+# Inclusive source-byte budget for one semantic-token request, excluding line endings.
+semanticTokensBytes = 65536
+# Full/delta semantic tokens consider this many lines from the document start.
 semanticTokensFullLines = 2000
 # Target cached analyses per open document; the effective bound is at least rangeLines.
 cachedLines = 4000
@@ -183,14 +190,33 @@ See the [configuration guide](https://github.com/sergluka/venue-reader/wiki/Conf
     }
   },
   "limits": {
+    "lineBytes": 52428800,
+    "fieldsPerLine": 1000000,
     "dictionaryBytes": 16777216,
     "diagnosticsPerDocument": 10000,
     "rangeLines": 2000,
     "decodeResultBytes": 8388608,
     "codeLensLines": 20000,
     "documentSymbolItems": 50000,
+    "semanticTokensBytes": 65536,
     "semanticTokensFullLines": 2000,
     "cachedLines": 4000
   }
 }
 ```
+
+`limits.lineBytes`, `limits.fieldsPerLine` and `limits.semanticTokensBytes`
+each accept integers from zero through 4,294,967,295, inclusive. See
+[setting scope](https://github.com/sergluka/venue-reader/wiki/Configuration#setting-scope) for where to set them.
+
+For FIX analysis, zero permits only zero bytes or zero fields respectively.
+The byte check runs first and includes delimiters. The server reads the actual
+line length independently of the value in BodyLength(9).
+
+`limits.lineBytes` applies to one physical line. `limits.semanticTokensBytes`
+is shared across one highlighting request and can be larger. For example,
+with `lineBytes = 4096` (4 KiB) and `semanticTokensBytes = 65536` (64 KiB),
+100 lines of 200 bytes each fit in one request. A 20 KiB line exceeds the
+per-line limit and uses none of the highlighting budget. A zero highlighting
+budget produces no semantic tokens. See the
+[semantic token request limits](https://github.com/sergluka/venue-reader/wiki/Semantic-Tokens#request-limits).

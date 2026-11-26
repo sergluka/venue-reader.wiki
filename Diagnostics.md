@@ -41,6 +41,19 @@ fix-all can still repair other eligible lines in the document.
 or the integrity rule disables its presence checks, value checks, and repairs
 in both quickfix and fix-all.
 
+## Lines skipped during analysis
+
+A line over `limits.lineBytes` or `limits.fieldsPerLine` receives one
+`analysisLimit` warning at column zero. It names the threshold that was exceeded.
+The warning follows `diagnostics.enabled` and the document diagnostic quota.
+It applies even when every individual FIX rule is disabled.
+
+Shorten the line or raise the global limit to restore FIX features. If a
+proposed repair would put a line over either limit, an explicit quick-fix
+request fails for the entire range. An automatic request logs the reason and
+omits all quick fixes for that range. When building a fix-all edit, the server
+stops at the first such repair and returns an error with its line number.
+
 ## Fix all repairable issues
 
 The `source.fixAll` action applies all eligible repairs from enabled rules across

@@ -45,7 +45,14 @@ numeric or string styling will automatically apply to them.
 | `group1a`, `group1b` | First nesting level, alternating by entry. |
 | `group2a`, `group2b` | Second nesting level. |
 | `group3a`, `group3b` | Third and deeper nesting levels. |
-| `peer1`, `peer2` | SenderCompID(49) and TargetCompID(56), ordered lexicographically within a pair. Missing/equal endpoints have neither modifier. |
+| `peer1`, `peer2` | SenderCompID(49) and TargetCompID(56), ordered lexicographically within a pair. Both values must be present, nonempty and distinct. |
+
+Source tokens and styled summaries take `possDup` and the peer ordering from
+the first occurrence of each of tags 43, 49 and 56 in the leading session
+header. The lookup stops at the first field the decoder classifies outside
+the header. A later `43=Y` still gives that field's value the `flag` type.
+Summary templates look up fields across the whole line, so a late `43=Y` can
+add `[POSS DUP]` to the summary text without setting the `possDup` modifier.
 
 Every modifier except `deprecated` is custom. Group fields carry their
 entry's modifier on both tag and value tokens. Whole-entry `group` overlays
@@ -58,11 +65,28 @@ components, and from the header and trailer: a group declared there, such as
 `NoHops(627)`, is reconstructed like a message group. When the message and the
 header declare a group with the same counter, the message's group is used.
 
+## Request limits
+
+One request can highlight up to `limits.semanticTokensBytes` source bytes
+(default 65,536). The server visits lines in document order and counts only the
+requested part of each line, excluding the line ending. If that part fits the
+remaining budget, including an exact fit, the server spends its byte count.
+Otherwise it silently skips that part and continues. For example, with 100 bytes left,
+requested fragments of 30, 80 and 20 bytes yield highlighting for the first
+and third fragments.
+
+A line over `limits.lineBytes` is skipped before the budget check. Other
+fragments that fit use their source bytes even when they produce no tokens,
+including lines over `limits.fieldsPerLine`. The budget counts only the
+accepted fragment, so intersecting tokens and any negotiated group overlays
+keep their full spans even beyond the requested columns.
+
 Range requests above `limits.rangeLines` return empty token data and a log
-message. Full/delta requests cover a bounded prefix, controlled by
-`limits.semanticTokensFullLines`. A range-only client may not provide
-whole-file minimap coloring. `semanticTokens.enabled = false` disables token
-output without reconnecting.
+message. Advertised full and delta requests apply the same byte budget within
+the first `limits.semanticTokensFullLines` lines. A range-only client may
+not provide whole-file minimap coloring. See the
+[LSP reference](https://github.com/sergluka/venue-reader/wiki/LSP-Reference) for how the server answers unadvertised full and delta requests.
+`semanticTokens.enabled = false` disables token output without reconnecting.
 
 ## Summary metadata
 

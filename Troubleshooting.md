@@ -44,9 +44,10 @@ under [Configuration](https://github.com/sergluka/venue-reader/wiki/Configuratio
 - Code lens returns no summaries for documents above `limits.codeLensLines`.
   For larger logs, use `messageSummary.channels.codeLens = false` and
   `messageSummary.channels.inlayHints = true` to request summaries by range.
-- Full semantic highlighting covers only the first
-  `limits.semanticTokensFullLines` lines. Range-capable clients can request
-  other portions of the document.
+- Full and delta highlighting consider the first `limits.semanticTokensFullLines`
+  lines and share one `limits.semanticTokensBytes` budget across that prefix.
+  A full request logs the line cutoff when the document exceeds the prefix.
+  See [semantic token request limits](https://github.com/sergluka/venue-reader/wiki/Semantic-Tokens#request-limits) for how lines share the budget.
 - The outline reduces detail when its symbol budget is exhausted, then
   truncates message entries. A text marker explains omitted fields/groups and/or
   messages. It counts inside the cap and may replace the final message root;
@@ -64,6 +65,22 @@ and fix-all require both code-action literals and versioned document edits
 needs code-action `dataSupport` and resolve support for `edit`; otherwise a client
 with disabled-action support can show why it is unavailable. Custom token colors
 depend on the editor's theme configuration.
+
+### Missing annotations
+
+If a line has no hover, summary or highlighting, or `fix.decode` returns
+empty text for it, check its first column for an `analysisLimit` warning.
+The defaults permit 50 MiB and 1,000,000 FIX fields per line.
+The source remains available for editing. A modeline beyond
+the byte limit is also skipped. Shortening it or raising the global limit
+restores its settings.
+
+If hover works but highlighting disappears on some lines, check
+`limits.semanticTokensBytes`. By default one request can highlight 64 KiB
+of source.
+A range-capable client can request a smaller range. For a full/delta-only
+client, raise the byte budget to cover more text within the prefix. Raise
+`limits.semanticTokensFullLines` if the missing lines are beyond that prefix.
 
 ### Range requests
 
